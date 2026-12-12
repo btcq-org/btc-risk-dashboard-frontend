@@ -22,7 +22,7 @@ export const NotFound = () => {
     <main className="explorer-container py-10 md:py-16">
       <section className="panel rise rise-0 mx-auto flex max-w-xl flex-col items-center px-6 py-12 text-center">
         <p className="mono text-3xl font-medium text-accent">404</p>
-        <h1 className="mt-3 text-xl font-semibold text-fg">{t('notFound.title')}</h1>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-fg md:text-5xl">{t('notFound.title')}</h1>
         <p className="mt-2 text-sm text-fg-muted">{t('notFound.description')}</p>
         <Link to="/" className="btn btn-primary mt-6">
           {t('notFound.backHome')}

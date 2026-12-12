@@ -84,15 +84,15 @@ const Stat = ({
       </dd>
     ) : (
       <>
-        <dd className="mono mt-1.5 text-lg text-fg">{value}</dd>
-        {sub && <dd className="mono mt-0.5 text-xs text-fg-muted">{sub}</dd>}
+        <dd className="mono mt-2 text-xl text-fg">{value}</dd>
+        {sub && <dd className="mt-1 text-sm text-fg-muted">{sub}</dd>}
       </>
     )}
   </div>
 )
 
-const columnClass = 'flex flex-col gap-4 px-6 py-5'
-const splitClass = 'border-t border-rule pt-4'
+const columnClass = 'flex flex-col gap-5 p-6'
+const splitClass = 'border-t border-rule pt-5'
 
 /** The overview card under the hero: price, supply, addresses, exposure. */
 export const MetricsCards = () => {
@@ -130,7 +130,7 @@ export const MetricsCards = () => {
     <section
       aria-label={t('metrics.overview')}
       aria-busy={refreshing || undefined}
-      className="panel grid grid-cols-1 shadow-[0_4px_16px_rgba(17,18,20,0.06)] sm:grid-cols-2 xl:grid-cols-4 [&>*]:border-rule max-sm:[&>*:not(:last-child)]:border-b sm:max-xl:[&>*:nth-child(-n+2)]:border-b sm:max-xl:[&>*:nth-child(odd)]:border-r xl:[&>*:not(:last-child)]:border-r"
+      className="panel grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 [&>*]:border-rule max-sm:[&>*:not(:last-child)]:border-b sm:max-xl:[&>*:nth-child(-n+2)]:border-b sm:max-xl:[&>*:nth-child(odd)]:border-r xl:[&>*:not(:last-child)]:border-r"
     >
       {refreshing && <span className="loading-rule" aria-hidden />}
 
@@ -190,13 +190,13 @@ export const MetricsCards = () => {
           </div>
         ) : (
           <>
-            <p className="mono m-0 text-[34px] font-medium leading-tight tracking-tight text-fg">
+            <p className="mono m-0 text-4xl leading-tight tracking-tight text-fg md:text-5xl">
               {totalSupply > 0 ? `${exposedBalancePercentage.toFixed(2)}%` : '—'}
             </p>
             <div className="bar-track" aria-hidden>
-              <div className="bar-fill" style={{ width: `${Math.min(100, exposedBalancePercentage)}%` }} />
+              <div className="bar-fill" style={{ width: `${Math.min(100, exposedBalancePercentage)}%`, ['--d' as string]: '600ms' }} />
             </div>
-            <p className="m-0 text-xs text-fg-muted">
+            <p className="m-0 text-sm text-fg-muted">
               {t('metrics.byReuse')} {formatBTCShort(reuseSat)} BTC · {t('metrics.byScriptType')} {formatBTCShort(badTypeSat)} BTC
             </p>
           </>

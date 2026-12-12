@@ -200,7 +200,7 @@ export const UTXODistributionCharts = () => {
       <text 
         x={x} 
         y={y} 
-        fill="#1A1A1A"
+        fill="#FFFFFF"
         textAnchor={x > cx ? 'start' : 'end'}
         dominantBaseline="central"
         fontFamily="Geist Mono Variable, ui-monospace, monospace"
@@ -234,7 +234,7 @@ export const UTXODistributionCharts = () => {
         y1={y1}
         x2={x2}
         y2={y2}
-        stroke="#C4C7CC"
+        stroke="rgba(255,255,255,0.2)"
         strokeWidth={1}
       />
     )
@@ -313,7 +313,8 @@ export const UTXODistributionCharts = () => {
   }
 
   // Explorer palette (light): accent orange first, then deep orange, greys, risk red.
-  const COLORS = ['#FFA533', '#B36B0E', '#5F6368', '#C93838', '#FFD299', '#8A8F98', '#1A1A1A', '#DCDEE2', '#8A5208']
+  // Journey palette: the #FFA533 accent first, then coin gold, #9B9B9B and white neutrals.
+  const COLORS = ['#FFA533', '#9B9B9B', '#DC9B1A', '#FFFFFF', '#FFD299', '#5F5F5F', '#B36B0E', '#C8C8C8', '#313131']
 
   const renderPatternDefs = (
     data: ChartData[],
@@ -388,7 +389,7 @@ export const UTXODistributionCharts = () => {
                     animationEasing="ease-out"
                     labelLine={renderLabelLine}
                     label={renderCustomLabel}
-                    stroke="#FFFFFF"
+                    stroke="#181818"
                     strokeWidth={1}
                   >
                     {renderPatternDefs(countData, 'count')}
@@ -396,7 +397,7 @@ export const UTXODistributionCharts = () => {
                       <Cell
                         key={`cell-count-${index}`}
                         fill={getFillForEntry(entry, index, 'count')}
-                        stroke="#FFFFFF"
+                        stroke="#181818"
                         strokeWidth={1}
                       />
                     ))}
@@ -430,7 +431,7 @@ export const UTXODistributionCharts = () => {
                     animationEasing="ease-out"
                     labelLine={renderLabelLine}
                     label={renderCustomLabel}
-                    stroke="#FFFFFF"
+                    stroke="#181818"
                     strokeWidth={1}
                   >
                     {renderPatternDefs(balanceData, 'balance')}
@@ -438,7 +439,7 @@ export const UTXODistributionCharts = () => {
                       <Cell
                         key={`cell-balance-${index}`}
                         fill={getFillForEntry(entry, index, 'balance')}
-                        stroke="#FFFFFF"
+                        stroke="#181818"
                         strokeWidth={1}
                       />
                     ))}

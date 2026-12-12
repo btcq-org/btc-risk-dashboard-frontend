@@ -55,7 +55,7 @@ export const SearchBar = ({ onSearch, onSearchStart, placeholder, inHero = false
     <form
       onSubmit={handleSubmit}
       role="search"
-      className={`flex w-full max-w-[720px] gap-1.5 rounded-[10px] bg-panel p-1.5 shadow-[0_2px_10px_rgba(17,18,20,0.08)] ${inHero ? '' : 'mt-8 border border-edge'}`}
+      className={`flex w-full max-w-[720px] gap-1.5 rounded-xl border border-edge bg-panel p-1.5 transition-colors duration-300 focus-within:border-[#ffa533]/40 ${inHero ? '' : 'mt-8'}`}
     >
       <label htmlFor="qbtc-filter" className="sr-only">
         {t('search.filter')}
@@ -64,7 +64,7 @@ export const SearchBar = ({ onSearch, onSearchStart, placeholder, inHero = false
         id="qbtc-filter"
         value={filter}
         onChange={(e) => setFilter(e.target.value as Filter)}
-        className="hidden cursor-pointer rounded-[7px] border-0 bg-sunk px-3 text-sm text-fg outline-none focus-visible:outline-2 focus-visible:outline-[#FFA533] sm:block"
+        className="mono hidden cursor-pointer rounded-lg border border-edge bg-sunk px-3 text-xs text-fg-muted outline-none focus-visible:outline-2 focus-visible:outline-[#FFA533] sm:block"
       >
         <option value="all">{t('search.allFilters')}</option>
         <option value="address">{t('search.filterAddress')}</option>
@@ -82,13 +82,13 @@ export const SearchBar = ({ onSearch, onSearchStart, placeholder, inHero = false
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={hint}
-        className="min-w-0 flex-1 border-0 bg-transparent px-2 py-2.5 text-[15px] text-fg outline-none placeholder:text-fg-faint"
+        className="mono min-w-0 flex-1 border-0 bg-transparent px-2 py-2.5 text-sm text-fg outline-none placeholder:font-sans placeholder:text-fg-faint md:text-base"
       />
       <button
         type="submit"
         disabled={isLoading || !query.trim()}
         aria-label={t('search.button')}
-        className="flex min-h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[7px] bg-accent-fill text-black transition-colors duration-150 hover:bg-[#F59A1F] disabled:cursor-not-allowed disabled:opacity-60"
+        className="btn btn-primary min-h-11 w-11 shrink-0 !p-0"
       >
         {isLoading ? (
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />

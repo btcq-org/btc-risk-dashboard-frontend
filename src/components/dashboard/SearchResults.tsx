@@ -67,9 +67,9 @@ const getRiskScoreColor = (score: number) => {
 }
 
 const getRiskScoreFill = (score: number) => {
-  if (score >= 7) return '#C93838'
+  if (score >= 7) return '#E46A6A'
   if (score >= 4) return '#FFA533'
-  return '#1F7A45'
+  return '#4CB878'
 }
 
 // Single-div progress bar: the percentage is baked into the background with

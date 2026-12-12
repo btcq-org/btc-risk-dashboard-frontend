@@ -5,37 +5,39 @@
 @source "../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
 
 /*
- * QBTC Risk Explorer design tokens: the "classic explorer" direction.
- * Light grey page, white ruled cards, Geist + Geist Mono, one orange accent
- * (#FFA533) for fills and a deeper orange (#B36B0E) for links and text.
- * Use the roles below (bg-page, bg-panel, text-fg, border-rule, ...) rather
- * than raw colours.
+ * QBTC Risk Explorer, styled with the qbtc.net journey site's system
+ * (website-landing/src/styles/journey.css + components/journey/*):
+ * dark, technical, flat backgrounds from #000000 #181818 #1F1F1F #272727
+ * #313131 #131209; white/10 borders; Geist + Geist Mono; one accent,
+ * #FFA533; one motion curve, cubic-bezier(0.32, 0.72, 0, 1).
+ * Use the roles below (bg-page, bg-panel, text-fg, border-rule, ...).
  */
 @theme {
-  --color-page: #F7F7F8;
-  --color-panel: #FFFFFF;
-  --color-thead: #FAFAFA;
-  --color-sunk: #F1F2F4;
-  --color-raised: #E7E8EA;
-  --color-edge: #E7E8EA;      /* card outlines, header rule */
-  --color-rule: #EEEFF1;      /* lines inside cards */
-  --color-fg: #1A1A1A;
-  --color-fg-muted: #5F6368;
-  --color-fg-faint: #8A8F98;
-  --color-accent: #B36B0E;    /* links, accent text */
+  --color-page: #000000;
+  --color-panel: #181818;      /* .card */
+  --color-thead: #1F1F1F;      /* card header bars, table heads */
+  --color-sunk: #1F1F1F;       /* bar tracks, icon tiles, inputs */
+  --color-raised: #272727;     /* hover, skeletons */
+  --color-band: #131209;       /* warm section band */
+  --color-edge: rgba(255, 255, 255, 0.1);  /* border-white/10 */
+  --color-rule: rgba(255, 255, 255, 0.1);
+  --color-fg: #FFFFFF;
+  --color-fg-muted: #9B9B9B;
+  --color-fg-faint: rgba(255, 255, 255, 0.42);
+  --color-accent: #FFA533;
   --color-accent-fill: #FFA533;
-  --color-accent-soft: #FFF4E5;
-  --color-reuse: #8A5208;
-  --color-danger: #C93838;
-  --color-danger-soft: #FDECEC;
-  --color-success: #1F7A45;
-  --color-success-soft: #E8F5EE;
-  --color-ink: #111214;
+  --color-accent-soft: rgba(255, 165, 51, 0.12);
+  --color-reuse: #FFA533;
+  /* Risk status (dashboard-only semantics; not in the journey palette) */
+  --color-danger: #E46A6A;
+  --color-danger-soft: rgba(228, 106, 106, 0.12);
+  --color-success: #4CB878;
+  --color-success-soft: rgba(76, 184, 120, 0.12);
+  --color-ink: #FFFFFF;
 
   --font-sans: "Geist Variable", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 
-  /* Explorer container: about Etherscan's width */
   --container-explorer: 1400px;
 
   --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
@@ -44,14 +46,16 @@
   --animate-flash: flash 0.9s cubic-bezier(0.32, 0.72, 0, 1);
 
   @keyframes flash {
-    0% { background-color: rgba(255, 165, 51, 0.28); }
+    0% { background-color: rgba(255, 165, 51, 0.22); }
     100% { background-color: transparent; }
   }
 }
 
 :root {
   --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
-  color-scheme: light;
+  --accent: #ffa533;
+  --muted: #9b9b9b;
+  color-scheme: dark;
 }
 
 html {
@@ -59,8 +63,8 @@ html {
 }
 
 html, body {
-  background: var(--color-page);
-  color: var(--color-fg);
+  background: #000000;
+  color: #FFFFFF;
 }
 
 body {
@@ -70,33 +74,35 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-::selection {
-  background: #FFA533;
-  color: #000000;
-}
+:is(h1, h2, h3, h4) { text-wrap: balance; }
+:is(p, li, dd) { text-wrap: pretty; }
+
+::selection { background: #ffa533; color: #000000; }
 
 :focus-visible {
-  outline: 2px solid #FFA533;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
 @layer components {
+  /* journey .mono */
   .font-tech,
   .mono {
     font-family: var(--font-mono);
     font-feature-settings: "tnum";
-    font-variant-numeric: tabular-nums;
   }
   .tnum { font-variant-numeric: tabular-nums; }
 
-  /* Small uppercase metric label */
+  /* journey .label: mono, xs, uppercase, widest tracking, muted */
   .label-caps {
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum";
     font-size: 0.75rem;
     line-height: 1rem;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-fg-muted);
+    color: #9b9b9b;
   }
 
   .explorer-container {
@@ -110,196 +116,238 @@ body {
     .explorer-container { padding-inline: 1.5rem; }
   }
 
-  /* Card */
+  /* journey .card: rounded-2xl, white/10 border, #181818 */
   .panel {
     position: relative;
-    background: var(--color-panel);
-    border: 1px solid var(--color-edge);
-    border-radius: 12px;
+    background: #181818;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
   }
+  /* Card header bar (journey claim-flow card header) */
   .panel-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 14px 20px;
-    border-bottom: 1px solid var(--color-rule);
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
   .panel-title {
     margin: 0;
-    font-size: 15px;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
     font-weight: 600;
-    color: var(--color-fg);
+    letter-spacing: -0.01em;
+    color: #FFFFFF;
   }
 
-  /* Footer link of a card ("View all blocks →") */
+  /* Card footer link ("View all blocks →") */
   .panel-cta {
-    display: block;
-    text-align: center;
-    padding: 12px;
-    background: var(--color-thead);
-    border-top: 1px solid var(--color-rule);
-    border-radius: 0 0 12px 12px;
-    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0 0 1rem 1rem;
+    font-size: 0.875rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-fg-muted);
-    transition: color 200ms var(--ease-fluid), background-color 200ms var(--ease-fluid);
+    color: #9b9b9b;
+    transition: color 300ms var(--ease-fluid), background-color 300ms var(--ease-fluid);
   }
-  .panel-cta:hover { color: var(--color-accent); background: var(--color-accent-soft); }
+  .panel-cta:hover { color: #FFFFFF; background: #1F1F1F; }
 
-  /* Links */
+  /* journey .link */
   .link {
-    color: var(--color-accent);
-    transition: color 150ms var(--ease-fluid);
+    color: #9b9b9b;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.2);
+    text-underline-offset: 4px;
+    transition: color 300ms var(--ease-fluid), text-decoration-color 300ms var(--ease-fluid);
   }
-  .link:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
+  .link:hover { color: #ffffff; text-decoration-color: #ffa533; }
+
+  /* Hashes, addresses, heights */
   .link-data {
     font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    color: var(--color-accent);
-    transition: color 150ms var(--ease-fluid);
+    font-feature-settings: "tnum";
+    color: #ffa533;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: color 300ms var(--ease-fluid), text-decoration-color 300ms var(--ease-fluid);
   }
-  .link-data:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 3px; }
+  .link-data:hover { color: #ffffff; text-decoration-color: #ffa533; }
 
-  /* Header nav link */
+  /* journey nav link: muted → white */
   .nav-link {
-    font-size: 14px;
-    color: var(--color-fg);
-    transition: color 150ms var(--ease-fluid);
+    font-size: 0.875rem;
+    color: #9b9b9b;
+    transition: color 300ms var(--ease-fluid);
   }
-  .nav-link:hover { color: var(--color-accent); }
-  .nav-link[aria-current="page"] { font-weight: 600; }
+  .nav-link:hover,
+  .nav-link[aria-current="page"] { color: #ffffff; }
 
-  /* Buttons */
+  /* journey .btn */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-height: 36px;
-    padding: 0 14px;
-    border-radius: 8px;
-    font-size: 13px;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 150ms var(--ease-fluid), border-color 150ms var(--ease-fluid), color 150ms var(--ease-fluid);
+    transition: transform 700ms var(--ease-fluid), background-color 300ms var(--ease-fluid), color 300ms var(--ease-fluid);
   }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: scale(0.98) translateY(1px); transition-duration: 120ms; }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-primary { background: #FFA533; color: #000000; border: 1px solid #FFA533; }
-  .btn-primary:hover:not(:disabled) { background: #F59A1F; border-color: #F59A1F; }
-  .btn-ghost { background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-edge); }
-  .btn-ghost:hover:not(:disabled) { background: var(--color-sunk); }
+  .btn-primary { background: #ffa533; color: #000000; }
+  .btn-primary:hover:not(:disabled) { background: #ffffff; }
+  .btn-ghost { border: 1px solid rgba(255, 255, 255, 0.1); background: #181818; color: #ffffff; }
+  .btn-ghost:hover:not(:disabled) { background: #272727; }
 
-  /* Icon tile in list rows ("Bk", "Ad") */
+  /* Icon tile (journey claim-flow node) */
   .row-icon {
     flex: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 8px;
+    width: 40px;
+    height: 40px;
+    border-radius: 0.5rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--color-sunk);
-    color: var(--color-fg-muted);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #1f1f1f;
+    color: #ffa533;
   }
 
-  /* Bars */
+  /* Bars (journey signature / supply bars) */
   .bar-track {
-    height: 8px;
-    border-radius: 999px;
-    background: var(--color-sunk);
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: #1f1f1f;
     overflow: hidden;
   }
   .bar-fill {
     height: 100%;
-    border-radius: 999px;
-    background: #FFA533;
+    border-radius: 9999px;
+    background: #ffa533;
     transform-origin: left;
-    animation: bar-grow 900ms var(--ease-fluid) both;
+    animation: bar-grow 1400ms var(--ease-fluid) both;
+    animation-delay: var(--d, 0ms);
   }
-  .risk-progress { height: 8px; width: 100%; border-radius: 999px; overflow: hidden; }
+  .risk-progress { height: 0.5rem; width: 100%; border-radius: 9999px; overflow: hidden; }
 
-  /* Tables */
+  /* Tables: mono labels on the #1F1F1F header bar, white/10 rules */
   .data-table th {
     text-align: left;
-    font-weight: 500;
-    font-size: 12px;
-    color: var(--color-fg-muted);
-    background: var(--color-thead);
-    border-bottom: 1px solid var(--color-edge);
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum";
+    font-weight: 400;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #9b9b9b;
+    background: #1f1f1f;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     white-space: nowrap;
   }
-  .data-table tbody tr { transition: background-color 150ms var(--ease-fluid); }
-  .data-table tbody td { border-bottom: 1px solid var(--color-rule); white-space: nowrap; }
+  .data-table tbody tr { transition: background-color 300ms var(--ease-fluid); }
+  .data-table tbody td { border-bottom: 1px solid rgba(255, 255, 255, 0.1); white-space: nowrap; }
   .data-table tbody tr:last-child td { border-bottom: 0; }
-  .data-table tbody tr:hover { background: #FBFBFC; }
+  .data-table tbody tr:hover { background: #1f1f1f; }
+
+  /* Rows in list cards */
+  .list-row { transition: background-color 300ms var(--ease-fluid); }
+  .list-row:hover { background: #1f1f1f; }
+
+  /* Dot grid (journey hero) */
+  .dots {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='1' cy='1' r='1' fill='%23ffffff' fill-opacity='0.08'/%3E%3C/svg%3E");
+  }
+
+  /* White-to-grey heading (journey hero h1) */
+  .heading-gradient {
+    background-image: linear-gradient(to right, #ffffff, #9b9b9b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
-/* Status chip: soft pill. Unlayered so it wins over HeroUI's Chip utilities. */
+/* journey .chip: mono pill, white/10 border. Unlayered so it wins over
+   HeroUI's Chip utilities. */
 .bubble-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.25rem;
   min-height: 22px;
   height: auto;
   max-width: none;
-  border-radius: 999px;
-  padding: 2px 10px;
-  border: 0;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 500;
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum";
+  font-size: 0.75rem;
+  font-weight: 400;
   white-space: nowrap;
-  background: var(--color-sunk);
-  color: var(--color-fg-muted);
+  color: #9b9b9b;
 }
 .bubble-chip > span { padding: 0; }
-.bubble-chip-danger { background: var(--color-danger-soft); color: var(--color-danger); }
-.bubble-chip-warning { background: var(--color-accent-soft); color: var(--color-reuse); }
-.bubble-chip-success { background: var(--color-success-soft); color: var(--color-success); }
-.bubble-chip-neutral { background: var(--color-sunk); color: var(--color-fg-muted); }
+.bubble-chip-danger { border-color: rgba(228, 106, 106, 0.4); color: #E46A6A; }
+.bubble-chip-warning { border-color: rgba(255, 165, 51, 0.4); color: #ffa533; }  /* journey .chip-accent */
+.bubble-chip-success { border-color: rgba(76, 184, 120, 0.4); color: #4CB878; }
+.bubble-chip-neutral { border-color: rgba(255, 255, 255, 0.1); color: #9b9b9b; }
 
 /* ----------------------------------------------------------------
- * Motion: quiet, explorer-appropriate
+ * Motion: one curve, cubic-bezier(0.32, 0.72, 0, 1) (journey.css)
  * ---------------------------------------------------------------- */
-@keyframes qbtc-rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: none; }
-}
-.rise { animation: qbtc-rise 600ms var(--ease-fluid) both; }
-.rise-0 { animation-delay: 0ms; }
-.rise-1 { animation-delay: 80ms; }
-.rise-2 { animation-delay: 160ms; }
-.rise-3 { animation-delay: 240ms; }
-.rise-4 { animation-delay: 320ms; }
-.rise-5 { animation-delay: 400ms; }
 
+/* Entrance on load: heavy fade up with blur (journey [data-reveal]) */
+@keyframes qbtc-rise {
+  from { opacity: 0; transform: translateY(64px); filter: blur(12px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+.rise { animation: qbtc-rise 900ms var(--ease-fluid) both; }
+.rise-0 { animation-delay: 0ms; }
+.rise-1 { animation-delay: 100ms; }
+.rise-2 { animation-delay: 200ms; }
+.rise-3 { animation-delay: 300ms; }
+.rise-4 { animation-delay: 400ms; }
+.rise-5 { animation-delay: 500ms; }
+
+/* Scroll reveal: same motion, triggered by IntersectionObserver */
 .reveal {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 600ms var(--ease-fluid), transform 600ms var(--ease-fluid);
+  transform: translateY(64px);
+  filter: blur(12px);
+  transition: opacity 900ms var(--ease-fluid), transform 900ms var(--ease-fluid), filter 900ms var(--ease-fluid);
 }
-.reveal.is-visible { opacity: 1; transform: none; }
-.reveal[data-index="1"] { transition-delay: 100ms; }
-.reveal[data-index="2"] { transition-delay: 200ms; }
+.reveal.is-visible { opacity: 1; transform: none; filter: none; }
+.reveal[data-index="1"] { transition-delay: 120ms; }
+.reveal[data-index="2"] { transition-delay: 240ms; }
 
 @keyframes bar-grow {
   from { transform: scaleX(0); }
   to   { transform: scaleX(1); }
 }
 
-/* Per-section progress: a thin accent bar sweeping the card's top edge while
-   that section's data refreshes. */
+/* Per-section progress: an accent bar sweeping inside the card's top edge
+   while that section's data refreshes. */
 .loading-rule {
   position: absolute;
   top: 0;
-  left: 12px;
-  right: 12px;
+  left: 1rem;
+  right: 1rem;
   height: 2px;
-  border-radius: 999px;
+  border-radius: 9999px;
   overflow: hidden;
   pointer-events: none;
   z-index: 2;
@@ -309,8 +357,8 @@ body {
   position: absolute;
   inset: 0;
   width: 40%;
-  border-radius: 999px;
-  background: #FFA533;
+  border-radius: 9999px;
+  background: #ffa533;
   animation: loading-sweep 1.4s var(--ease-fluid) infinite;
 }
 @keyframes loading-sweep {
@@ -318,16 +366,17 @@ body {
   to   { transform: translateX(250%); }
 }
 
+/* journey .pulse-dot */
 .live-dot {
   display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #FFA533;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #ffa533;
 }
 @keyframes pulse-dot {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.6); }
 }
 .animate-pulse-dot { animation: pulse-dot 2.4s var(--ease-fluid) infinite; }
 
@@ -338,10 +387,11 @@ body {
   position: absolute;
   left: 0; right: 0; bottom: -4px;
   height: 2px;
-  background: #FFA533;
+  border-radius: 9999px;
+  background: #ffa533;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 600ms var(--ease-fluid);
+  transition: transform 700ms var(--ease-fluid);
 }
 .counted-underline.is-underlined::after { transform: scaleX(1); }
 
@@ -349,7 +399,7 @@ body {
 .collapsible {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 260ms var(--ease-fluid);
+  transition: grid-template-rows 500ms var(--ease-fluid);
 }
 .collapsible > * { overflow: hidden; min-height: 0; }
 .collapsible.is-open { grid-template-rows: 1fr; }
@@ -361,5 +411,5 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .rise, .reveal { opacity: 1 !important; transform: none !important; }
+  .rise, .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
 }

@@ -24,7 +24,7 @@ export const BlockIcon = () => (
 
 /** A skeleton list row: icon tile, two lines, a value on the right. */
 export const RowSkeleton = () => (
-  <li className="flex items-center gap-3.5 border-b border-rule px-5 py-3 last:border-b-0">
+  <li className="flex items-center gap-3.5 border-b border-rule px-6 py-3.5 last:border-b-0">
     <Skeleton className="h-11 w-11 rounded-lg" />
     <div className="flex-1 space-y-2">
       <Skeleton className="h-3.5 w-28" />
@@ -57,7 +57,7 @@ export const LatestBlocksPreview = () => {
           : blocks.length === 0
             ? <li className="px-5 py-10 text-center text-sm text-fg-muted">No blocks found</li>
             : blocks.map((block) => (
-              <li key={block.block_height} className="flex items-center gap-3.5 border-b border-rule px-5 py-3 transition-colors duration-150 last:border-b-0 hover:bg-[#FBFBFC]">
+              <li key={block.block_height} className="flex items-center gap-3.5 border-b border-rule px-6 py-3.5 list-row last:border-b-0">
                 <span className="row-icon"><BlockIcon /></span>
                 <div className="min-w-0 flex-1">
                   <a

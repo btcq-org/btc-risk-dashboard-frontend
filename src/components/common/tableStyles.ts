@@ -7,9 +7,9 @@ export const dataTableClassNames = {
   wrapper: 'bg-transparent min-w-full p-0 shadow-none rounded-none',
   table: 'min-w-full',
   thead: '[&>tr]:first:rounded-none [&>tr>th]:first:rounded-none [&>tr>th]:last:rounded-none',
-  th: 'h-10 px-4 first:pl-5 last:pr-5 rounded-none',
+  th: 'h-11 px-4 first:pl-6 last:pr-6 rounded-none !text-fg-muted !font-normal !bg-thead',
   tr: '',
-  td: 'py-3 px-4 first:pl-5 last:pr-5 text-sm text-fg before:hidden',
+  td: 'py-3.5 px-4 first:pl-6 last:pr-6 text-sm text-fg before:hidden',
   emptyWrapper: 'h-32 text-sm text-fg-muted',
 } as const
 

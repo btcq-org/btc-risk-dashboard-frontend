@@ -22,8 +22,8 @@ export const ListPageHeader = ({ title, subtitle, lastUpdated, onRefresh, loadin
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-edge pb-4">
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold text-fg">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-fg-muted">{subtitle}</p>}
+        <h1 className="rise rise-0 text-4xl font-semibold tracking-tight text-fg md:text-5xl">{title}</h1>
+        {subtitle && <p className="rise rise-1 mt-3 max-w-[680px] text-lg text-fg-muted">{subtitle}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-[13px] text-fg-muted">

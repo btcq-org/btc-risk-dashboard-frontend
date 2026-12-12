@@ -1,37 +1,38 @@
 import { heroui } from "@heroui/react";
 
-// HeroUI (selects, tooltips, popovers, tables) themed to the QBTC Risk
-// Explorer palette. Keep in step with the tokens in index.css.
+// HeroUI (selects, tooltips, popovers, tables) themed to the qbtc.net journey
+// palette. Keep in step with the tokens in index.css.
 export default heroui({
-  defaultTheme: "light",
+  defaultTheme: "dark",
   layout: {
-    radius: { small: "6px", medium: "8px", large: "12px" },
+    radius: { small: "8px", medium: "12px", large: "16px" },
     borderWidth: { small: "1px", medium: "1px", large: "1px" },
   },
   themes: {
-    light: {
+    dark: {
       colors: {
-        background: "#F7F7F8",
-        foreground: "#1A1A1A",
-        divider: "#EEEFF1",
+        background: "#000000",
+        foreground: "#FFFFFF",
+        divider: "rgba(255, 255, 255, 0.1)",
         focus: "#FFA533",
-        content1: { DEFAULT: "#FFFFFF", foreground: "#1A1A1A" },
-        content2: { DEFAULT: "#F1F2F4", foreground: "#1A1A1A" },
-        content3: { DEFAULT: "#E7E8EA", foreground: "#1A1A1A" },
-        content4: { DEFAULT: "#DCDEE2", foreground: "#1A1A1A" },
+        overlay: "#000000",
+        content1: { DEFAULT: "#181818", foreground: "#FFFFFF" },
+        content2: { DEFAULT: "#1F1F1F", foreground: "#FFFFFF" },
+        content3: { DEFAULT: "#272727", foreground: "#FFFFFF" },
+        content4: { DEFAULT: "#313131", foreground: "#FFFFFF" },
         default: {
-          50: "#FAFAFA",
-          100: "#F1F2F4",
-          200: "#E7E8EA",
-          300: "#DCDEE2",
-          400: "#C4C7CC",
-          500: "#8A8F98",
-          600: "#5F6368",
-          700: "#3C4043",
-          800: "#1A1A1A",
-          900: "#111214",
-          DEFAULT: "#E7E8EA",
-          foreground: "#1A1A1A",
+          50: "#000000",
+          100: "#181818",
+          200: "#1F1F1F",
+          300: "#272727",
+          400: "#313131",
+          500: "#9B9B9B",
+          600: "#9B9B9B",
+          700: "#FFFFFF",
+          800: "#FFFFFF",
+          900: "#FFFFFF",
+          DEFAULT: "#272727",
+          foreground: "#FFFFFF",
         },
         primary: { DEFAULT: "#FFA533", foreground: "#000000" },
         warning: { DEFAULT: "#FFA533", foreground: "#000000" },

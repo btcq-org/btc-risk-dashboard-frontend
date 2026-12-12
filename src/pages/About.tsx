@@ -8,7 +8,7 @@ export const About = () => {
   return (
     <main className="explorer-container py-6 md:py-8">
       <header className="mb-6 border-b border-edge pb-4">
-        <h1 className="text-xl font-semibold text-fg">{t('about.title')}</h1>
+        <h1 className="rise rise-0 text-4xl font-semibold tracking-tight text-fg md:text-5xl">{t('about.title')}</h1>
       </header>
 
       <div className="flex flex-col gap-6">

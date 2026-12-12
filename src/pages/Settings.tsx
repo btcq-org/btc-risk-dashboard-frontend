@@ -34,7 +34,7 @@ export const Settings = () => {
   return (
     <main className="explorer-container py-6 md:py-8">
       <header className="mb-6 border-b border-edge pb-4">
-        <h1 className="text-xl font-semibold text-fg">{t('settings.title')}</h1>
+        <h1 className="rise rise-0 text-4xl font-semibold tracking-tight text-fg md:text-5xl">{t('settings.title')}</h1>
       </header>
 
       <div className="rise rise-0 flex flex-col gap-6">
@@ -46,7 +46,7 @@ export const Settings = () => {
             <div className={rowClass}>
               <div>
                 <label htmlFor="pref-auto-refresh" className="text-sm font-medium text-fg">{t('settings.autoRefreshData')}</label>
-                <p className="mt-1 text-sm text-fg-muted">{t('settings.autoRefreshDataDesc')}</p>
+                <p className="rise rise-1 mt-3 max-w-[680px] text-lg text-fg-muted">{t('settings.autoRefreshDataDesc')}</p>
               </div>
               <input id="pref-auto-refresh" type="checkbox" className="h-4 w-4 shrink-0 accent-[#FFA533]" defaultChecked />
             </div>
@@ -54,7 +54,7 @@ export const Settings = () => {
             <div className={rowClass}>
               <div>
                 <label htmlFor="pref-risk-indicators" className="text-sm font-medium text-fg">{t('settings.showRiskIndicators')}</label>
-                <p className="mt-1 text-sm text-fg-muted">{t('settings.showRiskIndicatorsDesc')}</p>
+                <p className="rise rise-1 mt-3 max-w-[680px] text-lg text-fg-muted">{t('settings.showRiskIndicatorsDesc')}</p>
               </div>
               <input id="pref-risk-indicators" type="checkbox" className="h-4 w-4 shrink-0 accent-[#FFA533]" defaultChecked />
             </div>
@@ -62,7 +62,7 @@ export const Settings = () => {
             <div className={rowClass}>
               <div>
                 <p className="text-sm font-medium text-fg">{t('settings.language')}</p>
-                <p className="mt-1 text-sm text-fg-muted">{t('settings.selectLanguage')}</p>
+                <p className="rise rise-1 mt-3 max-w-[680px] text-lg text-fg-muted">{t('settings.selectLanguage')}</p>
               </div>
               <LanguageSwitcher />
             </div>

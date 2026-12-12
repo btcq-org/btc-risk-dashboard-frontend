@@ -10,8 +10,8 @@ export const ScriptTypesPage = () => {
   return (
     <main className="explorer-container py-6 md:py-8">
       <header className="mb-6 border-b border-edge pb-4">
-        <h1 className="text-xl font-semibold text-fg">{t('navigation.scriptTypes')}</h1>
-        <p className="mt-1 text-sm text-fg-muted">{t('tables.scriptTypesSubtitle')}</p>
+        <h1 className="rise rise-0 text-4xl font-semibold tracking-tight text-fg md:text-5xl">{t('navigation.scriptTypes')}</h1>
+        <p className="rise rise-1 mt-3 max-w-[680px] text-lg text-fg-muted">{t('tables.scriptTypesSubtitle')}</p>
       </header>
       <UTXOTypesTable />
       <div className="mt-6">

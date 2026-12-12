@@ -48,8 +48,8 @@ export const LatestAddressesPreview = () => {
           : rows.length === 0
             ? <li className="px-5 py-10 text-center text-sm text-fg-muted">{t('tables.noAddressesFound')}</li>
             : rows.map((a, i) => (
-              <li key={`${a.address}-${i}`} className="flex items-center gap-3.5 border-b border-rule px-5 py-3 transition-colors duration-150 last:border-b-0 hover:bg-[#FBFBFC]">
-                <span className={`row-icon ${a.riskLevel === 'High' ? '!bg-danger-soft !text-danger' : '!bg-accent-soft !text-accent'}`}><WalletIcon /></span>
+              <li key={`${a.address}-${i}`} className="flex items-center gap-3.5 border-b border-rule px-6 py-3.5 list-row last:border-b-0">
+                <span className={`row-icon ${a.riskLevel === 'High' ? '!text-danger' : ''}`}><WalletIcon /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1">
                     <a

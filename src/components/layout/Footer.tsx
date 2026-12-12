@@ -29,7 +29,7 @@ const cols = [
   ]},
 ]
 
-const linkClass = 'text-sm text-fg-muted transition-colors duration-150 hover:text-accent'
+const linkClass = 'text-sm text-fg-muted transition-colors duration-300 hover:text-fg'
 
 const Footer: React.FC = () => {
   const { t } = useTranslation()
@@ -66,17 +66,17 @@ const Footer: React.FC = () => {
   }[rpcHealth]
 
   return (
-    <footer className="mt-12 border-t border-edge bg-panel">
+    <footer className="mt-24 border-t border-edge bg-page">
       <div className="explorer-container grid grid-cols-2 gap-x-8 gap-y-10 py-10 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.6fr)_repeat(5,minmax(0,1fr))]">
         <div className="col-span-2 sm:col-span-3 lg:col-span-1">
-          <CoinWordmark variant="ink" className="h-8 w-auto" />
-          <p className="mt-3 max-w-xs text-sm text-fg-muted">{t('footer.tagline')}</p>
+          <CoinWordmark variant="white" className="h-10 w-auto" />
+          <p className="mt-4 max-w-sm text-sm text-fg-muted">{t('footer.tagline')}</p>
         </div>
 
         {cols.map((c) => (
           <nav key={c.h} aria-label={c.h}>
-            <p className="text-sm font-semibold text-fg">{c.h}</p>
-            <ul className="mt-3 space-y-2">
+            <p className="label-caps">{c.h}</p>
+            <ul className="mt-4 space-y-3">
               {c.l.map((x) => (
                 <li key={x.t}>
                   <a href={x.h} {...EXTERNAL} className={linkClass}>{x.t}</a>
@@ -87,8 +87,8 @@ const Footer: React.FC = () => {
         ))}
 
         <div>
-          <p className="text-sm font-semibold text-fg">{t('footer.preferences')}</p>
-          <ul className="mt-3 space-y-2">
+          <p className="label-caps">{t('footer.preferences')}</p>
+          <ul className="mt-4 space-y-3">
             <li><Link to="/settings" className={linkClass}>{t('navigation.settings')}</Link></li>
             <li><LanguageSwitcher /></li>
             <li className={`flex items-center gap-2 pt-1 text-sm ${status.tone}`}>
@@ -108,7 +108,7 @@ const Footer: React.FC = () => {
       </div>
 
       <div className="border-t border-edge">
-        <div className="explorer-container flex flex-col gap-2 py-5 text-[13px] text-fg-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="explorer-container mono flex flex-col gap-2 py-6 text-xs text-fg-muted sm:flex-row sm:items-center sm:justify-between">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>© 2026 QBTC Explorer</span>
             <a href="#" className={linkClass}>Terms of Service</a>
