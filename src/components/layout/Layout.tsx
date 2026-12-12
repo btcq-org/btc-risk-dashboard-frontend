@@ -48,13 +48,12 @@ export const Layout = () => {
     <div className="flex min-h-screen flex-col bg-page text-fg">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-black"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:border focus:border-edge focus:bg-panel focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-fg"
       >
         Skip to content
       </a>
       <Header />
-      {/* Clears the fixed nav pill */}
-      <div id="main" className="flex-1 pt-20 md:pt-24">
+      <div id="main" className="flex-1">
         <Outlet />
       </div>
       <Footer />

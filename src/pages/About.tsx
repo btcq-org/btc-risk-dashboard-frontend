@@ -1,60 +1,67 @@
 import { useTranslation } from 'react-i18next'
-import { useReveal } from '../hooks/useReveal'
 
 export const About = () => {
   const { t } = useTranslation()
-  const features = useReveal<HTMLUListElement>()
-  const stack = useReveal()
 
   const featureKeys = ['about.feature1', 'about.feature2', 'about.feature3', 'about.feature4', 'about.feature5']
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-16">
-      <header>
-        <p className="rise rise-0 label-caps">QBTC · Risk Dashboard</p>
-        <h1 className="heading-gradient mt-4 max-w-fit font-display text-4xl leading-[1.05] tracking-tight md:text-5xl lg:text-6xl">
-          {t('about.title')}
-        </h1>
-        <p className="rise rise-3 mt-8 max-w-prose-wide text-lg leading-relaxed text-fg-muted md:text-xl">
-          {t('about.description')}
-        </p>
+    <main className="explorer-container py-6 md:py-8">
+      <header className="mb-6 border-b border-edge pb-4">
+        <h1 className="text-xl font-semibold text-fg">{t('about.title')}</h1>
       </header>
 
-      <section className="mt-20">
-        <p className="label-caps">{t('about.features')}</p>
-        <ul ref={features.ref} className={`${features.className} mt-6 grid gap-10 sm:grid-cols-2 lg:grid-cols-3`}>
-          {featureKeys.map((key, i) => (
-            <li key={key} className="flex flex-col">
-              <span className="label-caps font-tech text-accent">{String(i + 1).padStart(2, '0')}</span>
-              <hr className="section-rule reveal-rule mt-3" />
-              <p className="mt-5 text-base leading-relaxed text-fg">{t(key)}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="flex flex-col gap-6">
+        <section className="panel rise rise-0">
+          <p className="px-5 py-5 text-[15px] leading-relaxed text-fg">{t('about.description')}</p>
+        </section>
 
-      <section className="mt-20">
-        <p className="label-caps">{t('about.technologyStack')}</p>
-        <div ref={stack.ref} className={`${stack.className} mt-6 grid grid-cols-1 gap-6 md:grid-cols-2`}>
-          <div className="panel lift p-6">
-            <h3 className="label-caps">{t('about.frontend')}</h3>
-            <ul className="mt-5 space-y-2 font-tech text-sm text-fg">
-              <li>React 19</li>
-              <li>TypeScript</li>
-              <li>Tailwind CSS</li>
-              <li>React Router DOM</li>
-            </ul>
+        <section className="panel rise rise-1">
+          <header className="panel-head">
+            <h2 className="panel-title">{t('about.features')}</h2>
+          </header>
+          <ol className="m-0 list-none p-0">
+            {featureKeys.map((key, i) => (
+              <li key={key} className="flex items-center gap-4 border-b border-rule px-5 py-3 last:border-b-0">
+                <span className="row-icon mono text-xs" aria-hidden>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="text-sm text-fg">{t(key)}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="rise rise-2">
+          <h2 className="mb-3 text-[15px] font-semibold text-fg">{t('about.technologyStack')}</h2>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="panel">
+              <header className="panel-head">
+                <h3 className="panel-title">{t('about.frontend')}</h3>
+              </header>
+              <ul className="m-0 list-none p-0 text-sm text-fg">
+                {['React 19', 'TypeScript', 'Tailwind CSS', 'React Router DOM'].map((item) => (
+                  <li key={item} className="border-b border-rule px-5 py-2.5 last:border-b-0">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="panel">
+              <header className="panel-head">
+                <h3 className="panel-title">{t('about.stateManagement')}</h3>
+              </header>
+              <ul className="m-0 list-none p-0 text-sm text-fg">
+                {['Zustand', 'Custom Hooks', 'Mock API Services'].map((item) => (
+                  <li key={item} className="border-b border-rule px-5 py-2.5 last:border-b-0">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <div className="panel lift p-6">
-            <h3 className="label-caps">{t('about.stateManagement')}</h3>
-            <ul className="mt-5 space-y-2 font-tech text-sm text-fg">
-              <li>Zustand</li>
-              <li>Custom Hooks</li>
-              <li>Mock API Services</li>
-            </ul>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   )
 }

@@ -1,5 +1,5 @@
 // Shared styling for HeroUI tables and status chips, so every table on the
-// dashboard reads the same. Visual rules live in index.css (.data-table, .bubble-chip).
+// explorer reads the same. Visual rules live in index.css (.data-table, .bubble-chip).
 
 /** classNames for <Table removeWrapper classNames={dataTableClassNames}>. */
 export const dataTableClassNames = {
@@ -7,9 +7,9 @@ export const dataTableClassNames = {
   wrapper: 'bg-transparent min-w-full p-0 shadow-none rounded-none',
   table: 'min-w-full',
   thead: '[&>tr]:first:rounded-none [&>tr>th]:first:rounded-none [&>tr>th]:last:rounded-none',
-  th: 'h-11 px-3 first:pl-0 last:pr-0 rounded-none bg-transparent',
+  th: 'h-10 px-4 first:pl-5 last:pr-5 rounded-none',
   tr: '',
-  td: 'py-3.5 px-3 first:pl-0 last:pr-0 text-sm text-fg before:hidden',
+  td: 'py-3 px-4 first:pl-5 last:pr-5 text-sm text-fg before:hidden',
   emptyWrapper: 'h-32 text-sm text-fg-muted',
 } as const
 
@@ -25,6 +25,6 @@ export const riskTone = (level: 'High' | 'Medium' | 'Low' | string): ChipTone =>
   level === 'High' ? 'danger' : level === 'Medium' ? 'warning' : 'success'
 
 /** Mono numeric cell text. */
-export const numCell = 'font-tech tnum text-sm text-fg'
+export const numCell = 'mono text-sm text-fg'
 /** Secondary line under a cell value. */
-export const subCell = 'mt-0.5 font-tech text-[0.6875rem] text-fg-muted'
+export const subCell = 'mt-0.5 mono text-xs text-fg-muted'

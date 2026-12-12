@@ -11,7 +11,7 @@ interface CoinWordmarkProps {
 const TEXT_CLASS = {
   ink: 'text-[#000000]',
   white: 'text-[#FFFFFF]',
-  auto: 'text-[#000000] dark:text-[#FFFFFF]',
+  auto: 'text-[#000000]',
 } as const
 
 export const CoinWordmark = ({ variant = 'auto', className = 'h-8 w-auto' }: CoinWordmarkProps) => (

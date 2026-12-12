@@ -31,16 +31,20 @@ export const LatestBlocks = () => {
     <>
       <ListPageHeader
         title={t('latest.latestBlocks')}
+        subtitle={t('latest.blocksSubtitle')}
         lastUpdated={lastUpdated}
         onRefresh={fetchLatestBlocks}
-        busy={st.initial || st.refreshing}
+        loading={st.initial || st.refreshing}
       />
 
-      <Panel reveal={false} refreshing={st.refreshing} failed={st.failed} onRetry={fetchLatestBlocks}>
+      <Panel
+        reveal={false}
+        title={st.initial ? t('common.loading') : t('latest.showing', { count: latestBlocks.length })}
+        refreshing={st.refreshing} failed={st.failed} onRetry={fetchLatestBlocks}>
         {st.initial ? (
           <TableSkeleton bare rows={10} columns={4} />
         ) : (
-          <div className="overflow-x-auto px-4 sm:px-6">
+          <div className="overflow-x-auto">
             <Table aria-label="Latest blocks table" removeWrapper classNames={dataTableClassNames}>
               <TableHeader>
                 <TableColumn>Height</TableColumn>
@@ -56,7 +60,7 @@ export const LatestBlocks = () => {
                         href={`https://mempool.space/block/${block.block_hash}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="link-data tnum text-sm font-medium"
+                        className="link-data text-sm"
                       >
                         {block.block_height.toLocaleString()}
                       </a>

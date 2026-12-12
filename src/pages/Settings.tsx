@@ -29,21 +29,19 @@ export const Settings = () => {
     resetApiBaseUrl()
   }
 
-  const rowClass = 'flex flex-col gap-3 border-b border-rule py-5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6'
+  const rowClass = 'flex flex-col gap-3 border-b border-rule px-5 py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6'
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-16">
-      <header>
-        <p className="rise rise-0 label-caps">QBTC · Risk Dashboard</p>
-        <h1 className="heading-gradient mt-4 max-w-fit font-display text-4xl leading-[1.05] tracking-tight md:text-5xl lg:text-6xl">
-          {t('settings.title')}
-        </h1>
+    <main className="explorer-container py-6 md:py-8">
+      <header className="mb-6 border-b border-edge pb-4">
+        <h1 className="text-xl font-semibold text-fg">{t('settings.title')}</h1>
       </header>
 
-      <div className="rise rise-3 mt-12 space-y-8">
-        <section className="panel p-6 md:p-8">
-          <h2 className="font-display text-2xl leading-tight text-fg">{t('settings.dashboardPreferences')}</h2>
-          <hr className="section-rule mt-4" />
+      <div className="rise rise-0 flex flex-col gap-6">
+        <section className="panel">
+          <header className="panel-head">
+            <h2 className="panel-title">{t('settings.dashboardPreferences')}</h2>
+          </header>
           <div>
             <div className={rowClass}>
               <div>
@@ -71,13 +69,14 @@ export const Settings = () => {
           </div>
         </section>
 
-        <section className="panel p-6 md:p-8">
-          <h2 className="font-display text-2xl leading-tight text-fg">{t('settings.apiConfiguration')}</h2>
-          <hr className="section-rule mt-4" />
-          <div className="mt-6">
-            <label htmlFor="api-base-url" className="label-caps block">
+        <section className="panel">
+          <header className="panel-head">
+            <h2 className="panel-title">{t('settings.apiConfiguration')}</h2>
+          </header>
+          <div className="px-5 py-5">
+            <label htmlFor="api-base-url" className="block text-sm font-medium text-fg">
               {t('settings.apiBaseUrl')}
-              <span className="ml-2 normal-case tracking-normal text-fg-faint">{t('settings.apiBaseUrlDesc')}</span>
+              <span className="ml-2 font-normal text-fg-muted">{t('settings.apiBaseUrlDesc')}</span>
             </label>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <input
@@ -86,18 +85,18 @@ export const Settings = () => {
                 value={localApiUrl}
                 onChange={(e) => setLocalApiUrl(e.target.value)}
                 placeholder="https://api.example.com/"
-                className="w-full border border-rule bg-page px-3 py-2.5 font-tech text-sm text-fg outline-none transition-colors duration-[260ms] ease-out placeholder:text-fg-faint focus:border-fg"
+                className="w-full rounded-lg border border-edge bg-panel px-3 py-2 mono text-sm text-fg outline-none transition-colors duration-150 placeholder:text-fg-faint focus:border-[#FFA533]"
               />
-              <button type="button" onClick={handleResetApi} className="btn btn-ghost btn-sm shrink-0">
+              <button type="button" onClick={handleResetApi} className="btn btn-ghost shrink-0">
                 {t('common.reset')}
               </button>
             </div>
             <p className="mt-3 text-xs text-fg-muted">
-              {t('settings.current')} <span className="font-tech text-fg">{apiBaseUrl}</span>
+              {t('settings.current')} <span className="mono text-fg">{apiBaseUrl}</span>
             </p>
           </div>
 
-          <div className="mt-8 flex items-center gap-4 border-t border-rule pt-6">
+          <div className="flex items-center gap-4 border-t border-rule bg-thead px-5 py-4 rounded-b-[12px]">
             <button
               type="button"
               onClick={handleSave}
@@ -107,7 +106,7 @@ export const Settings = () => {
               {saveStatus === 'saving' ? t('common.saving') : t('settings.saveSettings')}
             </button>
             {saveStatus === 'saved' && (
-              <span className="label-caps text-success" role="status">{t('common.saved')}</span>
+              <span className="text-sm font-medium text-success" role="status">{t('common.saved')}</span>
             )}
           </div>
         </section>

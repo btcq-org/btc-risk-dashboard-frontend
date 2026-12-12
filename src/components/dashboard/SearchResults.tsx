@@ -67,13 +67,13 @@ const getRiskScoreColor = (score: number) => {
 }
 
 const getRiskScoreFill = (score: number) => {
-  if (score >= 7) return 'var(--qb-danger)'
-  if (score >= 4) return 'var(--color-accent-fill)'
-  return 'var(--qb-success)'
+  if (score >= 7) return '#C93838'
+  if (score >= 4) return '#FFA533'
+  return '#1F7A45'
 }
 
-// Single-div progress bar, as on qbtc.net's at-risk panel: the percentage is
-// baked into the background with two hard colour stops at the same offset.
+// Single-div progress bar: the percentage is baked into the background with
+// two hard colour stops at the same offset.
 const riskBarStyle = (score: number): CSSProperties => {
   const pct = Math.max(0, Math.min(100, (score / 10) * 100))
   const color = getRiskScoreFill(score)
@@ -85,18 +85,20 @@ const riskBarStyle = (score: number): CSSProperties => {
 
 const RiskBar = ({ score, thin = false }: { score: number; thin?: boolean }) => (
   <div
-    className={`risk-progress rise rise-1 ${thin ? '!h-1.5' : ''}`}
+    className={`risk-progress ${thin ? '!h-1.5' : ''}`}
     aria-hidden="true"
     style={riskBarStyle(score)}
   />
 )
 
-const Field = ({ label, children }: { label: React.ReactNode; children: React.ReactNode }) => (
-  <div className="min-w-0">
-    <dt className="label-caps">{label}</dt>
-    <dd className="mt-1.5 font-tech tnum text-sm text-fg">{children}</dd>
+/** One row of an explorer "Overview" box: label on the left, value on the right. */
+const Field = ({ label, children, plain = false }: { label: React.ReactNode; children: React.ReactNode; plain?: boolean }) => (
+  <div className="flex min-w-0 flex-col gap-1 border-b border-rule py-3 last:border-b-0 sm:flex-row sm:items-start sm:gap-4">
+    <dt className="shrink-0 text-sm text-fg-muted sm:w-48">{label}</dt>
+    <dd className={`min-w-0 text-sm text-fg ${plain ? '' : 'mono'}`}>{children}</dd>
   </div>
 )
+
 
 export const SearchResults = ({ results, isLoading, query }: SearchResultsProps) => {
   const { t } = useTranslation()
@@ -113,8 +115,8 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
 
   if (isLoading) {
     return (
-      <Panel eyebrow={t('search.eyebrow')} title={t('search.results')} reveal={false} refreshing>
-        <div className="p-4 sm:p-6">
+      <Panel title={t('search.results')} actions={<span>{t('common.searching')}</span>} reveal={false} refreshing>
+        <div className="p-5">
           <p className="sr-only">{t('common.searching')}</p>
           <SearchResultsSkeleton />
         </div>
@@ -128,11 +130,17 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
 
   if (results.length === 0) {
     return (
-      <Panel eyebrow={t('search.eyebrow')} title={t('search.results')} reveal={false}>
-        <div className="px-4 py-10 sm:px-6">
-          <p className="label-caps text-fg">{t('search.noResults')}</p>
-          <p className="mt-3 text-sm text-fg-muted">
-            {t('search.noResultsFor')} <span className="font-tech break-all text-fg">{query}</span>
+      <Panel title={t('search.results')} reveal={false}>
+        <div className="flex flex-col items-center px-5 py-12 text-center">
+          <span className="row-icon mb-4" aria-hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </span>
+          <p className="text-[15px] font-semibold text-fg">{t('search.noResults')}</p>
+          <p className="mt-1 max-w-full text-sm text-fg-muted">
+            {t('search.noResultsFor')} <span className="mono break-all text-fg">{query}</span>
           </p>
         </div>
       </Panel>
@@ -140,12 +148,12 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
   }
 
   return (
-    <Panel eyebrow={t('search.eyebrow')} title={t('search.results')} reveal={false}>
-      <p className="px-4 pt-4 text-sm text-fg-muted sm:px-6">
-        <span className="font-tech tnum text-fg">{results.length}</span>{' '}
-        {t('search.result', { count: results.length })} {t('search.foundFor')}{' '}
-        <span className="font-tech break-all text-fg">{query}</span>
-      </p>
+    <Panel title={t('search.results')} actions={
+        <span>
+          <span className="mono text-fg">{results.length}</span> {t('search.result', { count: results.length })}{' '}
+          {t('search.foundFor')} <span className="mono break-all text-fg">{query}</span>
+        </span>
+      } reveal={false}>
       <div className="divide-y divide-rule">
         {results.map((result, index) => {
           // Render Address Status Result
@@ -165,10 +173,10 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
             }
 
             return (
-              <article key={index} className="rise rise-0 px-4 py-6 sm:px-6">
-                <div className="mb-6">
+              <article key={index} className="rise rise-0 px-5 py-5">
+                <div className="mb-4">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="label-caps text-fg">{t('searchResults.addressStatus')}</h3>
+                    <h3 className="text-[15px] font-semibold text-fg">{t('searchResults.addressStatus')}</h3>
                     <div className="flex flex-wrap items-center gap-2">
                       <Chip variant="flat" size="sm" classNames={chipClassNames(riskTone(riskLevel))}>
                         {riskLabel(riskLevel)}
@@ -205,7 +213,7 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
                           variant="light"
                           size="sm"
                           aria-label={t('searchResults.risk')}
-                          className="text-fg-muted transition-colors hover:text-fg"
+                          className="text-fg-muted transition-colors hover:text-accent"
                         >
                           <AiOutlineQuestionCircle className="h-4 w-4" />
                         </Button>
@@ -226,11 +234,11 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
                   </div>
                 </div>
 
-                <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-3">
+                <dl className="rounded-lg border border-edge px-4">
                   <Field label={t('searchResults.balance')}>
                     {formatValue(result.balance_sat)} BTC
                     {bitcoinPrice > 0 && (
-                      <span className="mt-0.5 block text-xs text-fg-muted">{formatUSD(result.balance_sat, bitcoinPrice)}</span>
+                      <span className="ml-2 text-xs text-fg-muted">{formatUSD(result.balance_sat, bitcoinPrice)}</span>
                     )}
                   </Field>
                   <Field label={t('searchResults.utxoCount')}>{result.utxo_count.toLocaleString()}</Field>
@@ -245,9 +253,9 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
 
                 {/* Risk Scores Section */}
                 {(result.risk_score !== undefined || result.balance_risk_score !== undefined || result.age_risk_score !== undefined) && (
-                  <div className="mt-6 border border-rule bg-page/60 p-4 sm:p-5">
+                  <div className="mt-4 rounded-lg border border-edge bg-thead p-4">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                      <h4 className="label-caps text-fg">{t('searchResults.riskAssessment')}</h4>
+                      <h4 className="text-sm font-semibold text-fg">{t('searchResults.riskAssessment')}</h4>
                       {result.risk_score !== undefined && (
                         <Chip
                           variant="flat"
@@ -265,8 +273,8 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
                       {result.risk_score !== undefined && (
                         <div>
                           <div className="mb-2 flex items-baseline justify-between gap-2">
-                            <span className="label-caps">{t('searchResults.overallRiskScore')}</span>
-                            <span className={`font-tech tnum text-xl ${getRiskScoreColor(result.risk_score)}`}>
+                            <span className="text-sm text-fg-muted">{t('searchResults.overallRiskScore')}</span>
+                            <span className={`mono text-xl ${getRiskScoreColor(result.risk_score)}`}>
                               {result.risk_score.toFixed(2)}/10
                             </span>
                           </div>
@@ -280,8 +288,8 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
                           {result.balance_risk_score !== undefined && (
                             <div>
                               <div className="mb-2 flex items-baseline justify-between gap-2">
-                                <span className="label-caps">{t('searchResults.balanceRisk')}</span>
-                                <span className={`font-tech tnum text-sm ${getRiskScoreColor(result.balance_risk_score)}`}>
+                                <span className="text-sm text-fg-muted">{t('searchResults.balanceRisk')}</span>
+                                <span className={`mono text-sm ${getRiskScoreColor(result.balance_risk_score)}`}>
                                   {result.balance_risk_score.toFixed(2)}/10
                                 </span>
                               </div>
@@ -292,8 +300,8 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
                           {result.age_risk_score !== undefined && (
                             <div>
                               <div className="mb-2 flex items-baseline justify-between gap-2">
-                                <span className="label-caps">{t('searchResults.ageRisk')}</span>
-                                <span className={`font-tech tnum text-sm ${getRiskScoreColor(result.age_risk_score)}`}>
+                                <span className="text-sm text-fg-muted">{t('searchResults.ageRisk')}</span>
+                                <span className={`mono text-sm ${getRiskScoreColor(result.age_risk_score)}`}>
                                   {result.age_risk_score.toFixed(2)}/10
                                 </span>
                               </div>
@@ -313,10 +321,10 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
           if (isUTXOResult(result)) {
             const riskLevel = calculateUTXORiskLevel(result.script_pub_type, false)
             return (
-              <article key={index} className="rise rise-0 px-4 py-6 sm:px-6">
-                <div className="mb-6">
+              <article key={index} className="rise rise-0 px-5 py-5">
+                <div className="mb-4">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="label-caps text-fg">{t('searchResults.utxoDetails')}</h3>
+                    <h3 className="text-[15px] font-semibold text-fg">{t('searchResults.utxoDetails')}</h3>
                     <Chip variant="flat" size="sm" classNames={chipClassNames(riskTone(riskLevel))}>
                       {riskLevel} Risk
                     </Chip>
@@ -334,13 +342,12 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
                       </a>
                       <CopyButton text={result.txid} />
                     </div>
-                    <span className="font-tech tnum text-sm text-fg-muted">{t('searchResults.vout')} {result.vout}</span>
+                    <span className="mono text-sm text-fg-muted">{t('searchResults.vout')} {result.vout}</span>
                   </div>
                 </div>
-                <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-3">
-                  <div className="col-span-2 min-w-0 md:col-span-1">
-                    <dt className="label-caps">{t('searchResults.address')}</dt>
-                    <dd className="mt-1.5 flex min-w-0 items-center gap-1">
+                <dl className="rounded-lg border border-edge px-4">
+                  <Field label={t('searchResults.address')} plain>
+                    <span className="flex min-w-0 items-center gap-1">
                       <a
                         href={`https://mempool.space/address/${result.address}`}
                         target="_blank"
@@ -351,29 +358,24 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
                         {formatAddress(result.address, 30)}
                       </a>
                       <CopyButton text={result.address} />
-                    </dd>
-                  </div>
+                    </span>
+                  </Field>
                   <Field label={t('searchResults.value')}>
                     {formatValue(result.value_sat)} BTC
                     {bitcoinPrice > 0 && (
-                      <span className="mt-0.5 block text-xs text-fg-muted">{formatUSD(result.value_sat, bitcoinPrice)}</span>
+                      <span className="ml-2 text-xs text-fg-muted">{formatUSD(result.value_sat, bitcoinPrice)}</span>
                     )}
                   </Field>
-                  <div className="min-w-0">
-                    <dt className="label-caps">{t('searchResults.status')}</dt>
-                    <dd className="mt-1.5">
-                      <Chip variant="flat" size="sm" classNames={chipClassNames(result.spent ? 'danger' : 'success')}>
-                        {result.spent ? t('searchResults.spent') : t('searchResults.unspent')}
-                      </Chip>
-                    </dd>
-                  </div>
+                  <Field label={t('searchResults.status')} plain>
+                    <Chip variant="flat" size="sm" classNames={chipClassNames(result.spent ? 'danger' : 'success')}>
+                      {result.spent ? t('searchResults.spent') : t('searchResults.unspent')}
+                    </Chip>
+                  </Field>
                   <Field label={t('searchResults.scriptType')}>{result.script_pub_type}</Field>
                   <Field label={t('searchResults.createdBlock')}>{result.created_block.toLocaleString()}</Field>
                   {result.spent && (
                     <>
-                      <div className="min-w-0">
-                        <dt className="label-caps">{t('searchResults.spentByTxid')}</dt>
-                        <dd className="mt-1.5 break-all text-sm">
+                      <Field label={t('searchResults.spentByTxid')}>
                           <a
                             href={`https://mempool.space/tx/${result.spent_by_txid}`}
                             target="_blank"
@@ -382,8 +384,7 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
                           >
                             {result.spent_by_txid?.slice(0, 16)}...
                           </a>
-                        </dd>
-                      </div>
+                      </Field>
                       <Field label={t('searchResults.spentBlock')}>{result.spent_block?.toLocaleString() || 'N/A'}</Field>
                     </>
                   )}

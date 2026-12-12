@@ -9,12 +9,8 @@ import { CopyButton } from '../common/CopyButton'
 import { dataTableClassNames, chipClassNames, riskTone, numCell } from '../common/tableStyles'
 
 const formatValue = (valueSat: number) => (valueSat / 100_000_000).toFixed(8)
-
-const formatAddress = (address: string, maxLength: number = 20) => {
-  if (!address) return ''
-  if (address.length <= maxLength) return address
-  return `${address.slice(0, maxLength - 3)}...`
-}
+const short = (s: string | null | undefined, head = 12, tail = 8) =>
+  !s ? '' : s.length <= head + tail + 1 ? s : `${s.slice(0, head)}…${s.slice(-tail)}`
 
 export const LatestUTXOsPreview = () => {
   const { t } = useTranslation()
@@ -22,80 +18,64 @@ export const LatestUTXOsPreview = () => {
   const fetchLatestUtxos = useDashboardStore((s) => s.fetchLatestUtxos)
   const { initial, refreshing, failed } = useResourceState('utxos')
 
-  // Calculate risk levels and limit to 5 rows
-  const utxosWithRisk = latestUtxos.slice(0, 5).map((utxo) => ({
+  const rows = latestUtxos.slice(0, 6).map((utxo) => ({
     ...utxo,
     riskLevel: calculateUTXORiskLevel(utxo.script_pub_type, false),
   }))
 
   return (
     <Panel
-      eyebrow={t('latest.eyebrow')}
       title={t('latest.latestUtxos')}
-      revealIndex={0}
       refreshing={refreshing}
       failed={failed}
       onRetry={fetchLatestUtxos}
-      className="h-full"
-      footer={
-        <Link to="/utxos" className="panel-cta">
-          {t('latest.viewAll').replace(/\s*→\s*$/, '')} <span className="arrow" aria-hidden>→</span>
-        </Link>
-      }
+      footer={<Link to="/utxos" className="panel-cta">{t('latest.viewAllUtxos')} →</Link>}
     >
       {initial ? (
-        <TableSkeleton bare rows={5} columns={5} />
+        <div className="px-4 sm:px-6"><TableSkeleton bare rows={6} columns={6} /></div>
       ) : (
-        <div className="overflow-x-auto px-4 sm:px-6">
+        <div className="overflow-x-auto">
           <Table aria-label="Latest UTXOs preview table" removeWrapper classNames={dataTableClassNames}>
             <TableHeader>
-              <TableColumn>TXID</TableColumn>
+              <TableColumn>TxID</TableColumn>
               <TableColumn>{t('tables.address')}</TableColumn>
-              <TableColumn>Value (BTC)</TableColumn>
+              <TableColumn className="text-right">Value (BTC)</TableColumn>
+              <TableColumn>{t('tables.type')}</TableColumn>
               <TableColumn>{t('tables.risk')}</TableColumn>
-              <TableColumn>Block</TableColumn>
+              <TableColumn className="text-right">Block</TableColumn>
             </TableHeader>
             <TableBody emptyContent="No UTXOs found">
-              {utxosWithRisk.map((utxo, index) => (
+              {rows.map((utxo, index) => (
                 <TableRow key={`${utxo.txid}-${utxo.vout}-${index}`}>
                   <TableCell>
-                    <div className="flex min-w-0 items-center gap-1">
-                      <a
-                        href={`https://mempool.space/tx/${utxo.txid}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="link-data max-w-[180px] truncate text-sm"
-                        title={utxo.txid}
-                      >
-                        {formatAddress(utxo.txid, 20)}
+                    <div className="flex items-center gap-1">
+                      <a href={`https://mempool.space/tx/${utxo.txid}`} target="_blank" rel="noopener noreferrer" className="link-data text-sm" title={utxo.txid}>
+                        {short(utxo.txid)}
                       </a>
                       <CopyButton text={utxo.txid} />
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex min-w-0 items-center gap-1">
-                      <a
-                        href={`https://mempool.space/address/${utxo.address}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="link-data max-w-[200px] truncate text-sm"
-                        title={utxo.address}
-                      >
-                        {formatAddress(utxo.address, 20)}
-                      </a>
-                      <CopyButton text={utxo.address} />
-                    </div>
+                    {utxo.address ? (
+                      <div className="flex items-center gap-1">
+                        <a href={`https://mempool.space/address/${utxo.address}`} target="_blank" rel="noopener noreferrer" className="link-data text-sm" title={utxo.address}>
+                          {short(utxo.address)}
+                        </a>
+                        <CopyButton text={utxo.address} />
+                      </div>
+                    ) : (
+                      <span className="text-sm text-fg-faint">No address</span>
+                    )}
                   </TableCell>
+                  <TableCell className="text-right"><span className={numCell}>{formatValue(utxo.value_sat)}</span></TableCell>
+                  <TableCell><span className="mono text-[13px] text-fg-muted">{utxo.script_pub_type}</span></TableCell>
                   <TableCell>
-                    <span className={numCell}>{formatValue(utxo.value_sat)}</span>
+                    <Chip variant="flat" size="sm" classNames={chipClassNames(riskTone(utxo.riskLevel))}>{utxo.riskLevel}</Chip>
                   </TableCell>
-                  <TableCell>
-                    <Chip variant="flat" size="sm" classNames={chipClassNames(riskTone(utxo.riskLevel))}>
-                      {utxo.riskLevel}
-                    </Chip>
-                  </TableCell>
-                  <TableCell>
-                    <span className={numCell}>{utxo.created_block.toLocaleString()}</span>
+                  <TableCell className="text-right">
+                    <a href={`https://mempool.space/block/${utxo.created_block}`} target="_blank" rel="noopener noreferrer" className="link-data text-sm">
+                      {utxo.created_block}
+                    </a>
                   </TableCell>
                 </TableRow>
               ))}

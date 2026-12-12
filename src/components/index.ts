@@ -4,7 +4,6 @@ export { Header } from './layout/Header'
 
 // Common components
 export { SearchBar } from './common/SearchBar'
-export { ThemeToggle } from './common/ThemeToggle'
 export { BitcoinLogo } from './common/BitcoinLogo'
 export { Skeleton, LoadingSkeleton, CardSkeleton, TableSkeleton, ChartSkeleton, MetricSkeleton, SearchResultsSkeleton } from './common/LoadingSkeleton'
 export { Panel } from './common/Panel'

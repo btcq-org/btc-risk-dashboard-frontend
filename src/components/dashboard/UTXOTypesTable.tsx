@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, Chip } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
 import { useDashboardStore, useResourceState } from '../../stores/dashboardStore'
@@ -13,7 +14,7 @@ const EXPOSURE_COLORS: Record<ExposureCategory, ChipTone> = {
   none: 'success'
 }
 
-export const UTXOTypesTable = () => {
+export const UTXOTypesTable = ({ showDetailsLink = false }: { showDetailsLink?: boolean }) => {
   const { t } = useTranslation()
   const metrics = useDashboardStore((s) => s.metrics)
   const bitcoinPrice = useDashboardStore((s) => s.bitcoinPrice)
@@ -31,12 +32,26 @@ export const UTXOTypesTable = () => {
     none: t('charts.notExposed')
   }
 
-  const header = { eyebrow: t('tables.utxoTypesEyebrow'), title: t('tables.utxoTypes') }
+  const header = {
+    title: t('tables.scriptTypesTitle'),
+    actions: (
+      <>
+        <span>{t('tables.sortedByExposed')}</span>
+        {showDetailsLink && (
+          <Link to="/script-types" className="link font-medium">
+            {t('tables.viewDetails')} →
+          </Link>
+        )}
+      </>
+    ),
+  }
 
   if (initial || failed) {
     return (
       <Panel {...header} failed={failed} onRetry={fetchMetrics}>
-        <TableSkeleton bare rows={5} columns={7} />
+        <div className="px-4 sm:px-6">
+          <TableSkeleton bare rows={6} columns={7} />
+        </div>
       </Panel>
     )
   }
@@ -46,7 +61,7 @@ export const UTXOTypesTable = () => {
   }
 
   const totalAddresses = filteredStats.reduce((sum, stat) => sum + stat.totalCount, 0)
-  const sortedStats = [...filteredStats].sort((a, b) => b.totalCount - a.totalCount)
+  const sortedStats = [...filteredStats].sort((a, b) => b.exposedSat - a.exposedSat)
 
   const formatCount = (count: number) => {
     if (count === 0) {
@@ -91,7 +106,7 @@ export const UTXOTypesTable = () => {
 
   return (
     <Panel {...header} refreshing={refreshing}>
-        <div className="overflow-x-auto px-4 pb-2 sm:px-6">
+        <div className="overflow-x-auto">
           <Table
             aria-label="UTXO types table"
             removeWrapper
@@ -99,11 +114,11 @@ export const UTXOTypesTable = () => {
           >
             <TableHeader>
               <TableColumn>{t('tables.scriptType')}</TableColumn>
-              <TableColumn>{t('tables.totalAddresses')}</TableColumn>
-              <TableColumn>{t('tables.exposedCount')}</TableColumn>
-              <TableColumn>{t('tables.safeCount')}</TableColumn>
-              <TableColumn>{t('tables.totalBalance')}</TableColumn>
-              <TableColumn>{t('tables.exposedBalance')}</TableColumn>
+              <TableColumn className="text-right">{t('tables.totalAddresses')}</TableColumn>
+              <TableColumn className="text-right">{t('tables.exposedCount')}</TableColumn>
+              <TableColumn className="text-right">{t('tables.safeCount')}</TableColumn>
+              <TableColumn className="text-right">{t('tables.totalBalance')}</TableColumn>
+              <TableColumn className="text-right">{t('tables.exposedBalance')}</TableColumn>
               <TableColumn>{t('searchResults.status')}</TableColumn>
             </TableHeader>
           <TableBody emptyContent={t('tables.noAddressesFound')}>
@@ -124,7 +139,7 @@ export const UTXOTypesTable = () => {
                       </span>
                     </TableCell>
                     <TableCell>
-                      <div className="flex flex-col">
+                      <div className="flex flex-col items-end text-right">
                         <span className={numCell}>
                           {formatCount(stat.totalCount)}
                         </span>
@@ -134,7 +149,7 @@ export const UTXOTypesTable = () => {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex flex-col">
+                      <div className="flex flex-col items-end text-right">
                         <span className={`${numCell} !text-danger`}>
                           {formatCount(stat.exposedCount)}
                         </span>
@@ -144,7 +159,7 @@ export const UTXOTypesTable = () => {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex flex-col">
+                      <div className="flex flex-col items-end text-right">
                         <span className={`${numCell} !text-success`}>
                           {formatCount(stat.safeCount)}
                         </span>
@@ -154,7 +169,7 @@ export const UTXOTypesTable = () => {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex flex-col">
+                      <div className="flex flex-col items-end text-right">
                         <span className={numCell}>
                           {formatBalance(stat.totalSat)}
                         </span>
@@ -166,7 +181,7 @@ export const UTXOTypesTable = () => {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex flex-col">
+                      <div className="flex flex-col items-end text-right">
                         <span className={`${numCell} !text-danger`}>
                           {formatBalance(stat.exposedSat)}
                         </span>

@@ -1,20 +1,22 @@
 import { Link } from 'react-router-dom'
-import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, Chip } from '@heroui/react'
+import { Chip } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
 import { useDashboardStore, useResourceState } from '../../stores/dashboardStore'
-import { TableSkeleton } from '../common/LoadingSkeleton'
 import { Panel } from '../common/Panel'
 import { calculateUTXORiskLevel } from '../../utils/riskLevel'
 import { CopyButton } from '../common/CopyButton'
-import { dataTableClassNames, chipClassNames, riskTone, numCell } from '../common/tableStyles'
+import { chipClassNames, riskTone } from '../common/tableStyles'
+import { RowSkeleton } from './LatestBlocksPreview'
 
-const formatValue = (valueSat: number) => (valueSat / 100_000_000).toFixed(8)
+const shortAddress = (address: string) =>
+  !address ? '' : address.length <= 24 ? address : `${address.slice(0, 12)}…${address.slice(-10)}`
 
-const formatAddress = (address: string, maxLength: number = 20) => {
-  if (!address) return ''
-  if (address.length <= maxLength) return address
-  return `${address.slice(0, maxLength - 3)}...`
-}
+const WalletIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3" y="6" width="18" height="13" rx="2" />
+    <path d="M3 9h18M16 14h2" />
+  </svg>
+)
 
 export const LatestAddressesPreview = () => {
   const { t } = useTranslation()
@@ -22,80 +24,61 @@ export const LatestAddressesPreview = () => {
   const fetchLatestAddresses = useDashboardStore((s) => s.fetchLatestAddresses)
   const { initial, refreshing, failed } = useResourceState('addresses')
 
-  // Calculate risk levels and limit to 5 rows
-  const addressesWithRisk = latestAddresses.slice(0, 5).map((address) => ({
+  const rows = latestAddresses.slice(0, 6).map((address) => ({
     ...address,
     riskLevel: calculateUTXORiskLevel(address.script_pub_type, address.reused || false),
   }))
 
+  const riskLabel = (level: string) =>
+    level === 'High' ? t('searchResults.highRisk') : level === 'Medium' ? t('searchResults.mediumRisk') : t('searchResults.lowRisk')
+
   return (
     <Panel
-      eyebrow={t('latest.eyebrow')}
-      title={t('latest.latestAddresses')}
+      title={t('latest.latestExposedAddresses')}
+      revealIndex={1}
       refreshing={refreshing}
       failed={failed}
       onRetry={fetchLatestAddresses}
-      footer={
-        <Link to="/addresses" className="panel-cta">
-          {t('latest.viewAll').replace(/\s*→\s*$/, '')} <span className="arrow" aria-hidden>→</span>
-        </Link>
-      }
+      className="h-full"
+      footer={<Link to="/addresses" className="panel-cta">{t('latest.viewAllAddresses')} →</Link>}
     >
-      {initial ? (
-        <TableSkeleton bare rows={5} columns={5} />
-      ) : (
-        <div className="overflow-x-auto px-4 sm:px-6">
-          <Table aria-label="Latest addresses preview table" removeWrapper classNames={dataTableClassNames}>
-            <TableHeader>
-              <TableColumn>{t('tables.address')}</TableColumn>
-              <TableColumn>{t('tables.balanceBtc')}</TableColumn>
-              <TableColumn>{t('tables.reused')}</TableColumn>
-              <TableColumn>{t('tables.type')}</TableColumn>
-              <TableColumn>{t('tables.risk')}</TableColumn>
-            </TableHeader>
-            <TableBody emptyContent={t('tables.noAddressesFound')}>
-              {addressesWithRisk.map((address, index) => (
-                <TableRow key={`${address.address}-${index}`}>
-                  <TableCell>
-                    <div className="flex min-w-0 items-center gap-1">
-                      <a
-                        href={`https://mempool.space/address/${address.address}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="link-data max-w-[200px] truncate text-sm"
-                        title={address.address}
-                      >
-                        {formatAddress(address.address, 20)}
-                      </a>
-                      <CopyButton text={address.address} />
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <span className={numCell}>{formatValue(address.balance_sat)}</span>
-                  </TableCell>
-                  <TableCell>
-                    <span className={`label-caps ${address.reused ? '!text-accent' : '!text-success'}`}>
-                      {address.reused ? t('searchResults.reused') : t('searchResults.notReused')}
+      <ul className="m-0 list-none p-0">
+        {initial
+          ? Array.from({ length: 6 }).map((_, i) => <RowSkeleton key={i} />)
+          : rows.length === 0
+            ? <li className="px-5 py-10 text-center text-sm text-fg-muted">{t('tables.noAddressesFound')}</li>
+            : rows.map((a, i) => (
+              <li key={`${a.address}-${i}`} className="flex items-center gap-3.5 border-b border-rule px-5 py-3 transition-colors duration-150 last:border-b-0 hover:bg-[#FBFBFC]">
+                <span className={`row-icon ${a.riskLevel === 'High' ? '!bg-danger-soft !text-danger' : '!bg-accent-soft !text-accent'}`}><WalletIcon /></span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1">
+                    <a
+                      href={`https://mempool.space/address/${a.address}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-data truncate text-sm"
+                      title={a.address}
+                    >
+                      {shortAddress(a.address)}
+                    </a>
+                    <CopyButton text={a.address} />
+                  </div>
+                  <p className="m-0 mt-0.5 text-xs text-fg-muted">
+                    {t('searchResults.createdBlock')} <span className="mono">{a.created_block}</span>
+                    {' · '}
+                    <span className={a.reused ? 'text-reuse' : 'text-success'}>
+                      {a.reused ? t('searchResults.reused') : t('searchResults.notReused')}
                     </span>
-                  </TableCell>
-                  <TableCell>
-                    <span className="font-tech text-xs text-fg-muted">{address.script_pub_type}</span>
-                  </TableCell>
-                  <TableCell>
-                    <Chip variant="flat" size="sm" classNames={chipClassNames(riskTone(address.riskLevel))}>
-                      {address.riskLevel === 'High'
-                        ? t('searchResults.highRisk')
-                        : address.riskLevel === 'Medium'
-                          ? t('searchResults.mediumRisk')
-                          : t('searchResults.lowRisk')}
-                    </Chip>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+                    {' · '}
+                    <span className="mono">{(a.balance_sat / 100_000_000).toFixed(8)} BTC</span>
+                  </p>
+                </div>
+                <Chip variant="flat" size="sm" classNames={chipClassNames(riskTone(a.riskLevel))}>
+                  {riskLabel(a.riskLevel)} · {a.script_pub_type}
+                </Chip>
+              </li>
+            ))}
+      </ul>
     </Panel>
   )
 }

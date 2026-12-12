@@ -54,16 +54,20 @@ export const LatestAddresses = () => {
     <>
       <ListPageHeader
         title={t('latest.latestAddresses')}
+        subtitle={t('latest.addressesSubtitle')}
         lastUpdated={lastUpdated}
         onRefresh={fetchLatestAddresses}
-        busy={st.initial || st.refreshing}
+        loading={st.initial || st.refreshing}
       />
 
-      <Panel reveal={false} refreshing={st.refreshing} failed={st.failed} onRetry={fetchLatestAddresses}>
+      <Panel
+        reveal={false}
+        title={st.initial ? t('common.loading') : t('latest.showing', { count: addressesWithRisk.length })}
+        refreshing={st.refreshing} failed={st.failed} onRetry={fetchLatestAddresses}>
         {st.initial ? (
           <TableSkeleton bare rows={10} columns={6} />
         ) : (
-          <div className="overflow-x-auto px-4 sm:px-6">
+          <div className="overflow-x-auto">
             <Table aria-label="Latest addresses table" removeWrapper classNames={dataTableClassNames}>
               <TableHeader>
                 <TableColumn>{t('tables.address')}</TableColumn>

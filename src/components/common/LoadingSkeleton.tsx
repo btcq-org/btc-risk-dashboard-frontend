@@ -1,12 +1,11 @@
-// Loading placeholders: flat rounded blocks in the journey's raised surface
-// (#272727) with Tailwind's pulse, no shimmer.
+// Loading placeholders: flat rounded grey blocks with Tailwind's pulse.
 
 interface SkeletonProps {
   className?: string
 }
 
 export const Skeleton = ({ className = '' }: SkeletonProps) => (
-  <div aria-hidden className={`animate-pulse rounded-md bg-raised ${className}`} />
+  <div aria-hidden className={`animate-pulse rounded bg-sunk ${className}`} />
 )
 
 interface LoadingSkeletonProps {
@@ -53,7 +52,7 @@ const CELL_WIDTHS = ['w-32', 'w-20', 'w-24', 'w-16', 'w-28', 'w-14', 'w-20']
 export const TableSkeleton = ({ rows = 5, columns = 5, bare = false }: TableSkeletonProps) => {
   const body = (
     <div aria-busy className="overflow-hidden px-4 sm:px-6">
-      <div className="flex gap-6 border-b border-rule py-3">
+      <div className="-mx-4 flex gap-6 border-b border-edge bg-thead px-4 py-3 sm:-mx-6 sm:px-6">
         {Array.from({ length: columns }).map((_, c) => (
           <Skeleton key={c} className="h-2.5 flex-1 opacity-70" />
         ))}
@@ -80,7 +79,7 @@ export const TableSkeleton = ({ rows = 5, columns = 5, bare = false }: TableSkel
 export const ChartSkeleton = ({ height }: { height: number }) => (
   <div aria-busy className="flex flex-col items-center justify-center" style={{ height }}>
     <div className="relative aspect-square w-[56%] max-w-[280px]">
-      <div className="absolute inset-0 animate-pulse rounded-full bg-raised" />
+      <div className="absolute inset-0 animate-pulse rounded-full bg-sunk" />
       <div className="absolute inset-[22%] rounded-full bg-panel" />
     </div>
     <div className="mt-10 grid w-full max-w-md grid-cols-2 gap-x-6 gap-y-3">

@@ -10,33 +10,36 @@ import { CopyButton } from '../common/CopyButton'
 
 interface ListPageHeaderProps {
   title: ReactNode
+  subtitle?: ReactNode
   lastUpdated: string
   onRefresh: () => void
-  busy: boolean
+  loading: boolean
 }
 
-/** Editorial header for the full list pages: eyebrow, serif title, hairline, refresh. */
-export const ListPageHeader = ({ title, lastUpdated, onRefresh, busy }: ListPageHeaderProps) => {
+/** Explorer page header for the full list pages: title, subtitle, last update, refresh. */
+export const ListPageHeader = ({ title, subtitle, lastUpdated, onRefresh, loading }: ListPageHeaderProps) => {
   const { t } = useTranslation()
   return (
-    <header className="rise rise-0 mb-8">
-      <p className="label-caps">{t('latest.eyebrow')}</p>
-      <h1 className="heading-gradient mt-3 max-w-fit font-display text-4xl leading-[1.05] tracking-tight md:text-5xl">{title}</h1>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <p className="label-caps normal-case tracking-normal text-fg-muted">
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-edge pb-4">
+      <div className="min-w-0">
+        <h1 className="text-xl font-semibold text-fg">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-fg-muted">{subtitle}</p>}
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="text-[13px] text-fg-muted">
           {t('header.lastUpdated')}{' '}
-          <span className="font-tech tnum text-fg">{lastUpdated || t('header.never')}</span>
+          <span className="mono text-fg">{lastUpdated || t('header.never')}</span>
         </p>
         <button
           type="button"
-          className="btn btn-ghost btn-sm"
+          className="btn btn-ghost"
           onClick={onRefresh}
-          disabled={busy}
+          disabled={loading}
           title={t('latest.refresh')}
           aria-label={t('latest.refresh')}
         >
           <svg
-            className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`}
+            className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -78,16 +81,20 @@ export const LatestUTXOs = () => {
     <>
       <ListPageHeader
         title={t('latest.latestUtxos')}
+        subtitle={t('latest.utxosSubtitle')}
         lastUpdated={lastUpdated}
         onRefresh={fetchLatestUtxos}
-        busy={st.initial || st.refreshing}
+        loading={st.initial || st.refreshing}
       />
 
-      <Panel reveal={false} refreshing={st.refreshing} failed={st.failed} onRetry={fetchLatestUtxos}>
+      <Panel
+        reveal={false}
+        title={st.initial ? t('common.loading') : t('latest.showing', { count: utxosWithRisk.length })}
+        refreshing={st.refreshing} failed={st.failed} onRetry={fetchLatestUtxos}>
         {st.initial ? (
           <TableSkeleton bare rows={10} columns={7} />
         ) : (
-          <div className="overflow-x-auto px-4 sm:px-6">
+          <div className="overflow-x-auto">
             <Table aria-label="Latest UTXOs table" removeWrapper classNames={dataTableClassNames}>
               <TableHeader>
                 <TableColumn>TXID</TableColumn>

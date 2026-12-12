@@ -25,7 +25,13 @@
     "about": "À propos",
     "settings": "Paramètres",
     "qbtcExplorer": "Explorer",
-    "toggleMenu": "Basculer le menu"
+    "toggleMenu": "Basculer le menu",
+    "home": "Accueil",
+    "blocks": "Blocs",
+    "utxos": "UTXOs",
+    "addresses": "Adresses",
+    "scriptTypes": "Types de script",
+    "riskExplorer": "Explorateur de risque"
   },
   "header": {
     "btcHeight": "Hauteur BTC :",
@@ -45,7 +51,14 @@
     "results_plural": "résultats",
     "foundFor": "trouvés pour",
     "button": "Rechercher",
-    "eyebrow": "Recherche"
+    "eyebrow": "Recherche",
+    "allFilters": "Tous les filtres",
+    "filterAddress": "Adresse",
+    "filterTxid": "TxID",
+    "filter": "Filtre",
+    "placeholderAll": "Rechercher par adresse ou TxID",
+    "placeholderAddress": "Rechercher par adresse",
+    "placeholderTxid": "Rechercher par TxID"
   },
   "metrics": {
     "addressesIndexed": "Adresses indexées",
@@ -69,7 +82,12 @@
     "scanned": "analysé",
     "overview": "Vue du réseau",
     "exposedAddressesInfo": "Adresses considérées comme exposées en raison d'un type de script à risque ou d'une réutilisation.",
-    "exposedBalanceInfo": "Part de l'offre totale de BTC détenue dans des adresses exposées, en pourcentage et en USD."
+    "exposedBalanceInfo": "Part de l'offre totale de BTC détenue dans des adresses exposées, en pourcentage et en USD.",
+    "supplyAtRisk": "Offre à risque quantique",
+    "byReuse": "Réutilisation",
+    "byScriptType": "scripts à risque",
+    "ofIndexed": "des indexées",
+    "scannedAgo": "analysé {{time}}"
   },
   "charts": {
     "distributionByCount": "Distribution par nombre",
@@ -140,7 +158,11 @@
     "safeBalance": "Solde sûr",
     "percentage": "Pourcentage",
     "utxoTypes": "Répartition par type de UTXO",
-    "utxoTypesEyebrow": "Détail"
+    "utxoTypesEyebrow": "Détail",
+    "scriptTypesTitle": "Exposition par type de script",
+    "sortedByExposed": "Trié par solde exposé",
+    "scriptTypesSubtitle": "Comment le Bitcoin est détenu par type de script de sortie, et quelle part a une clé publique exposée.",
+    "viewDetails": "Voir le détail"
   },
   "latest": {
     "latestAddresses": "Dernières adresses",
@@ -148,7 +170,15 @@
     "latestBlocks": "Derniers blocs",
     "viewAll": "Voir tout →",
     "eyebrow": "En direct",
-    "refresh": "Actualiser la liste"
+    "refresh": "Actualiser la liste",
+    "latestExposedAddresses": "Dernières adresses",
+    "viewAllBlocks": "Voir tous les blocs",
+    "viewAllAddresses": "Voir toutes les adresses",
+    "viewAllUtxos": "Voir tous les UTXOs",
+    "blocksSubtitle": "Les blocs les plus récents analysés par l'indexeur de risque QBTC.",
+    "utxosSubtitle": "Les sorties non dépensées les plus récentes, avec le risque de leur type de script.",
+    "addressesSubtitle": "Les adresses vues le plus récemment, avec réutilisation et risque quantique.",
+    "showing": "Affichage des {{count}} derniers"
   },
   "settings": {
     "title": "Paramètres",
@@ -188,7 +218,13 @@
   },
   "hero": {
     "eyebrow": "Indice en direct · exposition quantique de Bitcoin",
-    "title": "Quelle part du Bitcoin est exposée à une attaque quantique ?",
-    "subtitle": "Chaque adresse qui a révélé sa clé publique, par réutilisation ou par un type de script à haut risque, indexée depuis la chaîne et mise à jour à chaque bloc."
+    "title": "Explorateur du risque quantique de Bitcoin",
+    "subtitle": "Indexé depuis chaque bloc Bitcoin. Mis à jour à chaque bloc."
+  },
+  "footer": {
+    "tagline": "Nous suivons la part du Bitcoin derrière une clé publique exposée.",
+    "preferences": "Préférences",
+    "dataSource": "Données de l'indexeur de risque QBTC",
+    "backToTop": "Haut de page"
   }
 }

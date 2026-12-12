@@ -25,7 +25,13 @@
     "about": "About",
     "settings": "Settings",
     "qbtcExplorer": "Explorer",
-    "toggleMenu": "Toggle menu"
+    "toggleMenu": "Toggle menu",
+    "home": "Home",
+    "blocks": "Blocks",
+    "utxos": "UTXOs",
+    "addresses": "Addresses",
+    "scriptTypes": "Script types",
+    "riskExplorer": "Risk Explorer"
   },
   "header": {
     "btcHeight": "BTC Height:",
@@ -45,7 +51,14 @@
     "results_plural": "results",
     "foundFor": "found for",
     "button": "Search",
-    "eyebrow": "Lookup"
+    "eyebrow": "Lookup",
+    "allFilters": "All filters",
+    "filterAddress": "Address",
+    "filterTxid": "TxID",
+    "filter": "Filter",
+    "placeholderAll": "Search by address or TxID",
+    "placeholderAddress": "Search by address",
+    "placeholderTxid": "Search by TxID"
   },
   "metrics": {
     "addressesIndexed": "Addresses Indexed",
@@ -69,7 +82,12 @@
     "scanned": "scanned",
     "overview": "Network overview",
     "exposedAddressesInfo": "Addresses that are considered exposed due to risky script types or address reuse.",
-    "exposedBalanceInfo": "Portion of total BTC supply held in exposed addresses, shown as a percentage and USD value."
+    "exposedBalanceInfo": "Portion of total BTC supply held in exposed addresses, shown as a percentage and USD value.",
+    "supplyAtRisk": "Supply at quantum risk",
+    "byReuse": "Address reuse",
+    "byScriptType": "bad script types",
+    "ofIndexed": "of indexed",
+    "scannedAgo": "scanned {{time}}"
   },
   "charts": {
     "distributionByCount": "Distribution by Count",
@@ -140,7 +158,11 @@
     "safeBalance": "Safe Balance",
     "percentage": "Percentage",
     "utxoTypes": "UTXO Types Distribution",
-    "utxoTypesEyebrow": "Breakdown"
+    "utxoTypesEyebrow": "Breakdown",
+    "scriptTypesTitle": "Exposure by script type",
+    "sortedByExposed": "Sorted by exposed balance",
+    "scriptTypesSubtitle": "How Bitcoin is held by output script type, and how much of it has an exposed public key.",
+    "viewDetails": "View details"
   },
   "latest": {
     "latestAddresses": "Latest Addresses",
@@ -148,7 +170,15 @@
     "latestBlocks": "Latest Blocks",
     "viewAll": "View All →",
     "eyebrow": "Live feed",
-    "refresh": "Refresh list"
+    "refresh": "Refresh list",
+    "latestExposedAddresses": "Latest addresses",
+    "viewAllBlocks": "View all blocks",
+    "viewAllAddresses": "View all addresses",
+    "viewAllUtxos": "View all UTXOs",
+    "blocksSubtitle": "The most recent blocks scanned by the QBTC risk indexer.",
+    "utxosSubtitle": "The most recent unspent outputs, with the risk of their script type.",
+    "addressesSubtitle": "The most recently seen addresses, with reuse and quantum risk.",
+    "showing": "Showing the latest {{count}}"
   },
   "settings": {
     "title": "Settings",
@@ -188,7 +218,13 @@
   },
   "hero": {
     "eyebrow": "Live index · Bitcoin quantum exposure",
-    "title": "How much Bitcoin is exposed to a quantum attack?",
-    "subtitle": "Every address that has revealed its public key, through address reuse or a high-risk script type, indexed from the chain and updated every block."
+    "title": "The Bitcoin Quantum Risk Explorer",
+    "subtitle": "Indexed from every Bitcoin block. Updated every block."
+  },
+  "footer": {
+    "tagline": "Tracking how much Bitcoin sits behind an exposed public key.",
+    "preferences": "Preferences",
+    "dataSource": "Data from the QBTC risk indexer",
+    "backToTop": "Back to top"
   }
 }
