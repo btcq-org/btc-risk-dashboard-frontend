@@ -19,7 +19,7 @@ const siteUrlPlugin = (siteUrl: string): Plugin => ({
 })
 
 // Public pages listed in sitemap.xml. Keep in sync with src/router/index.tsx.
-const SITEMAP_PATHS = ['/', '/blocks', '/utxos', '/addresses', '/about']
+const SITEMAP_PATHS = ['/', '/blocks', '/utxos', '/addresses', '/script-types', '/about']
 
 const robotsTxt = (siteUrl: string) => `User-agent: *
 Allow: /

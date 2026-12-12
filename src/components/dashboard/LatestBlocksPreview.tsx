@@ -1,123 +1,84 @@
 import { Link } from 'react-router-dom'
-import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
-import { useDashboardStore } from '../../stores/dashboardStore'
-import { TableSkeleton } from '../common/LoadingSkeleton'
+import { useDashboardStore, useResourceState } from '../../stores/dashboardStore'
+import { Skeleton } from '../common/LoadingSkeleton'
+import { Panel } from '../common/Panel'
 import { CopyButton } from '../common/CopyButton'
+
+const ago = (timestampNs: number) => {
+  const mins = Math.max(0, Math.round((Date.now() - timestampNs / 1_000_000) / 60_000))
+  if (mins < 1) return 'just now'
+  if (mins < 60) return `${mins} min ago`
+  const h = Math.round(mins / 60)
+  return h < 24 ? `${h} h ago` : `${Math.round(h / 24)} d ago`
+}
+
+const shortHash = (hash: string) => (hash ? `${hash.slice(0, 5)}…${hash.slice(-6)}` : 'N/A')
+
+export const BlockIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 2.5 3.5 7v10L12 21.5 20.5 17V7z" />
+    <path d="M3.5 7 12 11.5 20.5 7M12 11.5v10" />
+  </svg>
+)
+
+/** A skeleton list row: icon tile, two lines, a value on the right. */
+export const RowSkeleton = () => (
+  <li className="flex items-center gap-3.5 border-b border-rule px-6 py-3.5 last:border-b-0">
+    <Skeleton className="h-11 w-11 rounded-lg" />
+    <div className="flex-1 space-y-2">
+      <Skeleton className="h-3.5 w-28" />
+      <Skeleton className="h-3 w-16" />
+    </div>
+    <Skeleton className="h-3.5 w-24" />
+  </li>
+)
 
 export const LatestBlocksPreview = () => {
   const { t } = useTranslation()
-  const { latestBlocks, isLoading } = useDashboardStore()
-
-  // Only show skeleton on initial load when there's no data
-  if (isLoading && latestBlocks.length === 0) {
-    return (
-      <div className="mt-12">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Latest Blocks</h2>
-          <Link 
-            to="/blocks"
-            className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline"
-          >
-            View All →
-          </Link>
-        </div>
-        <TableSkeleton />
-      </div>
-    )
-  }
-
-  const formatTimestamp = (timestamp: number) => {
-    try {
-      return new Date(timestamp / 1_000_000).toLocaleString()
-    } catch {
-      return 'N/A'
-    }
-  }
-
-  const formatHash = (hash: string) => {
-    if (!hash) return 'N/A'
-    return `${hash.slice(0, 5)}...${hash.slice(-5)}`
-  }
-
-  // Limit to 5 rows
-  const blocks = latestBlocks.slice(0, 5)
+  const latestBlocks = useDashboardStore((s) => s.latestBlocks)
+  const fetchLatestBlocks = useDashboardStore((s) => s.fetchLatestBlocks)
+  const { initial, refreshing, failed } = useResourceState('blocks')
+  const blocks = latestBlocks.slice(0, 6)
 
   return (
-    <div>
-      <div className="bg-white dark:bg-zinc-900 rounded-lg border border-gray-200 dark:border-zinc-800 shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-zinc-800 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Latest Blocks</h2>
-          <Link
-            to="/blocks"
-            className="sm:hidden inline-flex items-center gap-1 py-1 text-xs font-semibold text-[#F8AC28]"
-          >
-            <span>{t('latest.viewAll')}</span>
-          </Link>
-        </div>
-        <div className="overflow-x-auto px-4">
-        <Table 
-            aria-label="Latest blocks preview table" 
-            removeWrapper
-            classNames={{
-              wrapper: "bg-white dark:bg-zinc-900 min-w-full",
-              th: "bg-white dark:bg-zinc-900 text-gray-400 dark:text-gray-300 whitespace-nowrap",
-              tr: "border-b border-gray-200 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800/50",
-              td: "bg-white dark:bg-zinc-900 whitespace-nowrap",
-              thead: "[&>tr]:first:rounded-b-none [&>tr>th]:first:rounded-bl-none [&>tr>th]:last:rounded-br-none"
-            }}
-          >
-          <TableHeader>
-            <TableColumn>Height</TableColumn>
-            <TableColumn>Hash</TableColumn>
-            <TableColumn>Timestamp</TableColumn>
-          </TableHeader>
-          <TableBody emptyContent="No blocks found">
-            {blocks.map((block, index) => (
-              <TableRow key={`${block.block_height}-${index}`}>
-                <TableCell>
-                  <a 
+    <Panel
+      title={t('latest.latestBlocks')}
+      revealIndex={0}
+      refreshing={refreshing}
+      failed={failed}
+      onRetry={fetchLatestBlocks}
+      className="h-full"
+      footer={<Link to="/blocks" className="panel-cta">{t('latest.viewAllBlocks')} →</Link>}
+    >
+      <ul className="m-0 list-none p-0">
+        {initial
+          ? Array.from({ length: 6 }).map((_, i) => <RowSkeleton key={i} />)
+          : blocks.length === 0
+            ? <li className="px-5 py-10 text-center text-sm text-fg-muted">No blocks found</li>
+            : blocks.map((block) => (
+              <li key={block.block_height} className="flex items-center gap-3.5 border-b border-rule px-6 py-3.5 list-row last:border-b-0">
+                <span className="row-icon"><BlockIcon /></span>
+                <div className="min-w-0 flex-1">
+                  <a
                     href={`https://mempool.space/block/${block.block_hash}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm font-bold text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors"
+                    className="link-data text-sm"
                   >
-                    {block.block_height.toLocaleString()}
+                    {block.block_height}
                   </a>
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center space-x-2 min-w-0">
-                    <a 
-                      href={`https://mempool.space/block/${block.block_hash}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm font-mono text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors truncate max-w-[200px]"
-                      title={block.block_hash}
-                    >
-                      {formatHash(block.block_hash)}
-                    </a>
-                    <CopyButton text={block.block_hash} />
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <span className="text-sm text-gray-900 dark:text-gray-100">
-                    {formatTimestamp(block.block_timestamp)}
-                  </span>
-                </TableCell>
-              </TableRow>
+                  <p className="m-0 mt-0.5 text-xs text-fg-muted" title={new Date(block.block_timestamp / 1_000_000).toLocaleString()}>
+                    {ago(block.block_timestamp)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="mono text-[13px] text-fg-muted" title={block.block_hash}>{shortHash(block.block_hash)}</span>
+                  <CopyButton text={block.block_hash} />
+                </div>
+              </li>
             ))}
-          </TableBody>
-        </Table>
-        </div>
-        <Link
-          to="/blocks"
-          className="hidden sm:flex items-center justify-center gap-2 px-6 py-3 bg-[#F8AC28] hover:bg-[#E89C1F] text-sm font-semibold text-white transition-colors"
-        >
-          <span>View All</span>
-          <span aria-hidden>→</span>
-        </Link>
-      </div>
-    </div>
+      </ul>
+    </Panel>
   )
 }
-

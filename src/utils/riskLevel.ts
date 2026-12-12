@@ -1,26 +1,26 @@
 export const getRiskLevelColor = (riskLevel: string) => {
   switch (riskLevel) {
     case 'High':
-      return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+      return 'bubble-chip bubble-chip-danger'
     case 'Medium':
-      return 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200'
+      return 'bubble-chip bubble-chip-warning'
     case 'Low':
-      return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+      return 'bubble-chip bubble-chip-success'
     default:
-      return 'bg-gray-100 text-gray-800 dark:bg-zinc-800 dark:text-gray-200'
+      return 'bubble-chip bubble-chip-neutral'
   }
 }
 
 export const getStatusDotColor = (riskLevel: string) => {
   switch (riskLevel) {
     case 'High':
-      return 'bg-red-500'
+      return 'bg-danger'
     case 'Medium':
-      return 'bg-orange-500'
+      return 'bg-bitcoin'
     case 'Low':
-      return 'bg-green-500'
+      return 'bg-success'
     default:
-      return 'bg-gray-500'
+      return 'bg-fg-faint'
   }
 }
 

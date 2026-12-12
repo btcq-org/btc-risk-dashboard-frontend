@@ -19,16 +19,15 @@ export const NotFound = () => {
   useNoIndex()
 
   return (
-    <main className="max-w-7xl mx-auto px-6 py-24 text-center">
-      <p className="text-sm font-semibold tracking-widest text-[#F7931A]">404</p>
-      <h1 className="mt-3 text-3xl font-bold text-gray-900 dark:text-white">{t('notFound.title')}</h1>
-      <p className="mt-4 text-gray-600 dark:text-gray-300">{t('notFound.description')}</p>
-      <Link
-        to="/"
-        className="mt-8 inline-block rounded-lg bg-[#F7931A] px-5 py-2.5 font-medium text-white hover:opacity-90"
-      >
-        {t('notFound.backHome')}
-      </Link>
+    <main className="explorer-container py-10 md:py-16">
+      <section className="panel rise rise-0 mx-auto flex max-w-xl flex-col items-center px-6 py-12 text-center">
+        <p className="mono text-3xl font-medium text-accent">404</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-fg md:text-5xl">{t('notFound.title')}</h1>
+        <p className="mt-2 text-sm text-fg-muted">{t('notFound.description')}</p>
+        <Link to="/" className="btn btn-primary mt-6">
+          {t('notFound.backHome')}
+        </Link>
+      </section>
     </main>
   )
 }

@@ -1,31 +1,19 @@
-import { Button, Spinner, Chip, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from '@heroui/react'
+import { Chip, Table, TableHeader, TableColumn, TableBody, TableRow, TableCell } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
-import { useDashboardStore } from '../../stores/dashboardStore'
+import { useDashboardStore, useResourceState } from '../../stores/dashboardStore'
 import { TableSkeleton } from '../common/LoadingSkeleton'
+import { Panel } from '../common/Panel'
+import { chipClassNames, dataTableClassNames, numCell, riskTone, subCell } from '../common/tableStyles'
 import { calculateUTXORiskLevel } from '../../utils/riskLevel'
 import { CopyButton } from '../common/CopyButton'
+import { ListPageHeader } from './LatestUTXOs'
 
 export const LatestAddresses = () => {
   const { t } = useTranslation()
-  const { latestAddresses, isLoading, lastUpdated, fetchLatestAddresses } = useDashboardStore()
-
-  // Only show skeleton on initial load when there's no data
-  if (isLoading && latestAddresses.length === 0) {
-    return (
-      <>
-        <section className="pb-4 mb-4 border-b border-gray-200 dark:border-zinc-800">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('latest.latestAddresses')}</h2>
-            <div className="flex items-center space-x-4">
-              <span className="text-sm text-gray-500 dark:text-gray-400">Loading...</span>
-              <Spinner size="sm" />
-            </div>
-          </div>
-        </section>
-        <TableSkeleton />
-      </>
-    )
-  }
+  const latestAddresses = useDashboardStore((s) => s.latestAddresses)
+  const lastUpdated = useDashboardStore((s) => s.lastUpdated)
+  const fetchLatestAddresses = useDashboardStore((s) => s.fetchLatestAddresses)
+  const st = useResourceState('addresses')
 
   const formatValue = (valueSat: number) => {
     return (valueSat / 100_000_000).toFixed(8)
@@ -62,126 +50,89 @@ export const LatestAddresses = () => {
     return { ...address, riskLevel }
   })
 
-  // Debug: Log addresses data
-  if (addressesWithRisk.length > 0) {
-    console.log('Addresses data sample:', addressesWithRisk[0])
-  }
-
   return (
     <>
-      <section className="pb-4 mb-4 border-b border-gray-200 dark:border-zinc-800">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{t('latest.latestAddresses')}</h2>
-          <div className="flex items-center space-x-4">
-            <span className="text-sm text-gray-500 dark:text-gray-400">
-              {t('header.lastUpdated')} {lastUpdated || t('header.never')}
-            </span>
-            <Button
-              isIconOnly
-              variant="light"
-              size="sm"
-              onPress={fetchLatestAddresses}
-              title="Refresh list"
-            >
-              <svg className="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-            </Button>
-          </div>
-        </div>
-      </section>
+      <ListPageHeader
+        title={t('latest.latestAddresses')}
+        subtitle={t('latest.addressesSubtitle')}
+        lastUpdated={lastUpdated}
+        onRefresh={fetchLatestAddresses}
+        loading={st.initial || st.refreshing}
+      />
 
-      <div className="bg-white dark:bg-zinc-900 rounded-lg border border-gray-200 dark:border-zinc-800 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <Table 
-            aria-label="Latest addresses table" 
-            removeWrapper
-            classNames={{
-              wrapper: "bg-white dark:bg-zinc-900 min-w-full",
-              th: "bg-gray-50 dark:bg-zinc-800 text-gray-400 dark:text-gray-300 whitespace-nowrap",
-              tr: "border-b border-gray-200 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800/50",
-              td: "bg-white dark:bg-zinc-900 whitespace-nowrap",
-              thead: "[&>tr]:first:rounded-b-none [&>tr>th]:first:rounded-bl-none [&>tr>th]:last:rounded-br-none"
-            }}
-          >
-          <TableHeader>
-            <TableColumn>{t('tables.address')}</TableColumn>
-            <TableColumn>{t('tables.balanceBtc')}</TableColumn>
-            <TableColumn>{t('tables.type')}</TableColumn>
-            <TableColumn>{t('tables.reused')}</TableColumn>
-            <TableColumn>{t('tables.risk')}</TableColumn>
-            <TableColumn>{t('tables.createdBlock')}</TableColumn>
-          </TableHeader>
-          <TableBody emptyContent={t('tables.noAddressesFound')}>
-            {addressesWithRisk.map((address, index) => (
-              <TableRow key={`${address.address}-${index}`}>
-                <TableCell>
-                  <div className="flex items-center space-x-2 min-w-0">
-                    <a 
-                      href={`https://mempool.space/address/${address.address}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm font-mono text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors truncate max-w-[200px]"
-                      title={address.address}
-                    >
-                      {formatAddress(address.address, 20)}
-                    </a>
-                    <CopyButton text={address.address} />
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <span className="text-sm text-gray-900 dark:text-gray-100">
-                    {formatValue(address.balance_sat ?? 0)}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <Chip color="primary" variant="flat" size="sm" classNames={{ base: 'bubble-chip' }}>
-                    {address.script_pub_type || t('common.unknown')}
-                  </Chip>
-                </TableCell>
-                <TableCell>
-                  <Chip
-                    color={address.reused ? 'warning' : 'success'}
-                    variant="flat"
-                    size="sm"
-                    classNames={{ base: `bubble-chip ${address.reused ? 'bubble-chip-warning' : 'bubble-chip-success'}` }}
-                  >
-                    {address.reused ? t('searchResults.reused') : t('searchResults.notReused')}
-                  </Chip>
-                </TableCell>
-                <TableCell>
-                  <Chip
-                    color={address.riskLevel === 'High' ? 'danger' : address.riskLevel === 'Medium' ? 'warning' : 'success'}
-                    variant="flat"
-                    size="sm"
-                    classNames={{
-                      base: `bubble-chip ${
-                        address.riskLevel === 'High'
-                          ? 'bubble-chip-danger'
+      <Panel
+        reveal={false}
+        title={st.initial ? t('common.loading') : t('latest.showing', { count: addressesWithRisk.length })}
+        refreshing={st.refreshing} failed={st.failed} onRetry={fetchLatestAddresses}>
+        {st.initial ? (
+          <TableSkeleton bare rows={10} columns={6} />
+        ) : (
+          <div className="overflow-x-auto">
+            <Table aria-label="Latest addresses table" removeWrapper classNames={dataTableClassNames}>
+              <TableHeader>
+                <TableColumn>{t('tables.address')}</TableColumn>
+                <TableColumn>{t('tables.balanceBtc')}</TableColumn>
+                <TableColumn>{t('tables.type')}</TableColumn>
+                <TableColumn>{t('tables.reused')}</TableColumn>
+                <TableColumn>{t('tables.risk')}</TableColumn>
+                <TableColumn>{t('tables.createdBlock')}</TableColumn>
+              </TableHeader>
+              <TableBody emptyContent={t('tables.noAddressesFound')}>
+                {addressesWithRisk.map((address, index) => (
+                  <TableRow key={`${address.address}-${index}`}>
+                    <TableCell>
+                      <div className="flex min-w-0 items-center gap-1">
+                        <a
+                          href={`https://mempool.space/address/${address.address}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="link-data max-w-[200px] truncate text-sm"
+                          title={address.address}
+                        >
+                          {formatAddress(address.address, 20)}
+                        </a>
+                        <CopyButton text={address.address} />
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <span className={numCell}>{formatValue(address.balance_sat ?? 0)}</span>
+                    </TableCell>
+                    <TableCell>
+                      <Chip variant="flat" size="sm" classNames={chipClassNames('neutral')}>
+                        {address.script_pub_type || t('common.unknown')}
+                      </Chip>
+                    </TableCell>
+                    <TableCell>
+                      <Chip
+                        variant="flat"
+                        size="sm"
+                        classNames={chipClassNames(address.reused ? 'warning' : 'success')}
+                      >
+                        {address.reused ? t('searchResults.reused') : t('searchResults.notReused')}
+                      </Chip>
+                    </TableCell>
+                    <TableCell>
+                      <Chip variant="flat" size="sm" classNames={chipClassNames(riskTone(address.riskLevel))}>
+                        {address.riskLevel === 'High'
+                          ? t('searchResults.highRisk')
                           : address.riskLevel === 'Medium'
-                          ? 'bubble-chip-warning'
-                          : 'bubble-chip-success'
-                      }`
-                    }}
-                  >
-                    {address.riskLevel === 'High' ? t('searchResults.highRisk') : address.riskLevel === 'Medium' ? t('searchResults.mediumRisk') : t('searchResults.lowRisk')}
-                  </Chip>
-                </TableCell>
-                <TableCell>
-                  <div className="flex flex-col">
-                    <span className="text-sm text-gray-900 dark:text-gray-100">{(address.created_block ?? 0).toLocaleString()}</span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">
-                      {formatTimestamp(address.created_block_timestamp)}
-                    </span>
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        </div>
-      </div>
+                          ? t('searchResults.mediumRisk')
+                          : t('searchResults.lowRisk')}
+                      </Chip>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-col">
+                        <span className={numCell}>{(address.created_block ?? 0).toLocaleString()}</span>
+                        <span className={subCell}>{formatTimestamp(address.created_block_timestamp)}</span>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </Panel>
     </>
   )
 }
-

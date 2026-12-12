@@ -1,4 +1,5 @@
 import type { SearchResult, AddressStatusResult, UTXOSearchResult } from '../../types/dashboard'
+import type { CSSProperties } from 'react'
 import { Chip, Button } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
 import { calculateUTXORiskLevel, HIGH_RISK_TYPES } from '../../utils/riskLevel'
@@ -6,6 +7,9 @@ import { CopyButton } from '../common/CopyButton'
 import { Tooltip } from '../common/Tooltip'
 import { AiOutlineQuestionCircle } from 'react-icons/ai'
 import { useDashboardStore } from '../../stores/dashboardStore'
+import { Panel } from '../common/Panel'
+import { SearchResultsSkeleton } from '../common/LoadingSkeleton'
+import { chipClassNames, riskTone } from '../common/tableStyles'
 
 interface SearchResultsProps {
   results: SearchResult[]
@@ -57,18 +61,44 @@ const formatTimestamp = (nanoseconds: number) => {
 }
 
 const getRiskScoreColor = (score: number) => {
-  if (score >= 7) return 'text-red-600 dark:text-red-400'
-  if (score >= 4) return 'text-orange-600 dark:text-orange-400'
-  return 'text-green-600 dark:text-green-400'
+  if (score >= 7) return 'text-danger'
+  if (score >= 4) return 'text-accent'
+  return 'text-success'
 }
 
-const getRiskScoreBgColor = (score: number) => {
-  if (score >= 7) return 'bg-red-500'
-  if (score >= 4) return 'bg-orange-500'
-  return 'bg-green-500'
+const getRiskScoreFill = (score: number) => {
+  if (score >= 7) return '#E46A6A'
+  if (score >= 4) return '#FFA533'
+  return '#4CB878'
 }
 
-// getScoreLabel will be translated in the component
+// Single-div progress bar: the percentage is baked into the background with
+// two hard colour stops at the same offset.
+const riskBarStyle = (score: number): CSSProperties => {
+  const pct = Math.max(0, Math.min(100, (score / 10) * 100))
+  const color = getRiskScoreFill(score)
+  const rest = `color-mix(in srgb, ${color} 22%, transparent)`
+  return {
+    background: `linear-gradient(to right, ${color} 0, ${color} ${pct}%, ${rest} ${pct}%, ${rest} 100%)`,
+  }
+}
+
+const RiskBar = ({ score, thin = false }: { score: number; thin?: boolean }) => (
+  <div
+    className={`risk-progress ${thin ? '!h-1.5' : ''}`}
+    aria-hidden="true"
+    style={riskBarStyle(score)}
+  />
+)
+
+/** One row of an explorer "Overview" box: label on the left, value on the right. */
+const Field = ({ label, children, plain = false }: { label: React.ReactNode; children: React.ReactNode; plain?: boolean }) => (
+  <div className="flex min-w-0 flex-col gap-1 border-b border-rule py-3 last:border-b-0 sm:flex-row sm:items-start sm:gap-4">
+    <dt className="shrink-0 text-sm text-fg-muted sm:w-48">{label}</dt>
+    <dd className={`min-w-0 text-sm text-fg ${plain ? '' : 'mono'}`}>{children}</dd>
+  </div>
+)
+
 
 export const SearchResults = ({ results, isLoading, query }: SearchResultsProps) => {
   const { t } = useTranslation()
@@ -79,16 +109,18 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
     if (score >= 4) return t('searchResults.mediumScore')
     return t('searchResults.lowScore')
   }
+
+  const riskLabel = (level: string) =>
+    level === 'High' ? t('searchResults.highRisk') : level === 'Medium' ? t('searchResults.mediumRisk') : t('searchResults.lowRisk')
+
   if (isLoading) {
     return (
-      <div className="mt-6">
-        <div className="bg-white dark:bg-zinc-900 rounded-lg border border-[#E9ECF0] dark:border-zinc-800 shadow-[0_4px_14.2px_0_#3C465424] p-6">
-          <div className="flex items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-blue-400"></div>
-            <span className="ml-3 text-gray-600 dark:text-gray-400">{t('common.searching')}</span>
-          </div>
+      <Panel title={t('search.results')} actions={<span>{t('common.searching')}</span>} reveal={false} refreshing>
+        <div className="p-5">
+          <p className="sr-only">{t('common.searching')}</p>
+          <SearchResultsSkeleton />
         </div>
-      </div>
+      </Panel>
     )
   }
 
@@ -98,380 +130,272 @@ export const SearchResults = ({ results, isLoading, query }: SearchResultsProps)
 
   if (results.length === 0) {
     return (
-      <div className="mt-6">
-        <div className="bg-white dark:bg-zinc-900 rounded-lg border border-[#E9ECF0] dark:border-zinc-800 shadow-[0_4px_14.2px_0_#3C465424] p-6">
-          <div className="text-center">
-            <div className="bg-gray-100 dark:bg-zinc-800 rounded-full p-3 w-16 h-16 mx-auto mb-4 flex items-center justify-center">
-              <svg className="w-8 h-8 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{t('search.noResults')}</h3>
-            <p className="text-gray-600 dark:text-gray-400">
-              {t('search.noResultsFor')} <span className="font-mono">{query}</span>
-            </p>
-          </div>
+      <Panel title={t('search.results')} reveal={false}>
+        <div className="flex flex-col items-center px-5 py-12 text-center">
+          <span className="row-icon mb-4" aria-hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </span>
+          <p className="text-[15px] font-semibold text-fg">{t('search.noResults')}</p>
+          <p className="mt-1 max-w-full text-sm text-fg-muted">
+            {t('search.noResultsFor')} <span className="mono break-all text-fg">{query}</span>
+          </p>
         </div>
-      </div>
+      </Panel>
     )
   }
 
   return (
-    <div className="mt-6">
-      <div className="bg-white dark:bg-zinc-900 rounded-lg border border-[#E9ECF0] dark:border-zinc-800 shadow-[0_4px_14.2px_0_#3C465424] overflow-hidden">
-        <div className="px-6 pt-4">
-          <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">
-            {t('search.results')}
-          </h3>
-          <p className="mt-1 text-sm text-gray-400 dark:text-gray-400">
-            {results.length} {t('search.result', { count: results.length })} {t('search.foundFor')}{' '}
-            <span className="font-mono">{query}</span>
-          </p>
-          <div className="mt-2 mb-4 h-px bg-[#E9ECF0] dark:bg-zinc-800" />
-        </div>
-        <div className="p-6 pt-0">
-          <div className="space-y-4">
-            {results.map((result, index) => {
-              // Render Address Status Result
-              if (isAddressStatus(result)) {
-                const riskLevel = calculateUTXORiskLevel(result.script_pub_type, result.reused)
-                const isCompromised = riskLevel === 'High'
-                
-                // Determine compromise reason
-                const getCompromiseReason = () => {
-                  if (HIGH_RISK_TYPES.includes(result.script_pub_type)) {
-                    return t('searchResults.compromiseReasonBadType', { type: result.script_pub_type })
-                  }
-                  if (result.reused) {
-                    return t('searchResults.compromiseReasonReuse')
-                  }
-                  return t('searchResults.compromiseReasonGeneric')
-                }
-                
-                return (
-                  <div key={index} className="bg-white dark:bg-zinc-900 p-4 pt-0">
-                    <div className="mb-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="text-lg font-semibold text-gray-900 dark:text-white">{t('searchResults.addressStatus')}</h4>
-                        <div className="flex items-center gap-2">
-                          <Chip
-                            color={riskLevel === 'High' ? 'danger' : riskLevel === 'Medium' ? 'warning' : 'success'}
-                            variant="flat"
-                            size="sm"
-                            classNames={{
-                              base: `bubble-chip ${
-                                riskLevel === 'High'
-                                  ? 'bubble-chip-danger'
-                                  : riskLevel === 'Medium'
-                                  ? 'bubble-chip-warning'
-                                  : 'bubble-chip-success'
-                              }`
-                            }}
-                          >
-                            {riskLevel === 'High' ? t('searchResults.highRisk') : riskLevel === 'Medium' ? t('searchResults.mediumRisk') : t('searchResults.lowRisk')}
-                          </Chip>
-                          <Chip
-                            color={result.reused ? 'warning' : 'success'}
-                            variant="flat"
-                            size="sm"
-                            classNames={{
-                              base: `bubble-chip ${
-                                result.reused ? 'bubble-chip-warning' : 'bubble-chip-success'
-                              }`
-                            }}
-                          >
-                            {result.reused ? t('searchResults.reused') : t('searchResults.notReused')}
-                          </Chip>
-                          <Tooltip
-                            content={
-                              <div className="space-y-2">
-                                <div>
-                                  <p className="font-semibold mb-1">
-                                    {isCompromised ? t('searchResults.compromised') : t('searchResults.notCompromised')}
-                                  </p>
-                                  <p className="text-xs">
-                                    {isCompromised 
-                                      ? getCompromiseReason()
-                                      : t('searchResults.notCompromisedDesc')
-                                    }
-                                  </p>
-                                </div>
-                                {isCompromised && (
-                                  <div>
-                                    <p className="font-semibold mb-1">{t('searchResults.risk')}:</p>
-                                    <p className="text-xs">{riskLevel === 'High' ? t('searchResults.highRisk') : riskLevel === 'Medium' ? t('searchResults.mediumRisk') : t('searchResults.lowRisk')}</p>
-                                  </div>
-                                )}
-                              </div>
-                            }
-                            position="top"
-                          >
-                            <Button
-                              isIconOnly
-                              variant="light"
-                              size="sm"
-                              className="text-gray-400 dark:text-gray-500 hover:text-blue-600 dark:hover:text-blue-400"
-                            >
-                              <AiOutlineQuestionCircle className="w-4 h-4" />
-                            </Button>
-                          </Tooltip>
-                        </div>
-                      </div>
-                      <div className="flex items-center space-x-2 min-w-0">
-                        <a 
-                          href={`https://mempool.space/address/${result.address}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm font-mono text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors truncate max-w-[300px]"
-                          title={result.address}
-                        >
-                          {formatAddress(result.address, 30)}
-                        </a>
-                        <CopyButton text={result.address} />
-                      </div>
-                    </div>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      <div>
-                        <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('searchResults.balance')}</label>
-                        <p className="text-sm font-semibold text-gray-900 dark:text-white">{formatValue(result.balance_sat)} BTC</p>
-                        {bitcoinPrice > 0 && (
-                          <p className="text-xs text-gray-500 dark:text-gray-400">{formatUSD(result.balance_sat, bitcoinPrice)}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('searchResults.utxoCount')}</label>
-                        <p className="text-sm text-gray-900 dark:text-white">{result.utxo_count.toLocaleString()}</p>
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('searchResults.scriptType')}</label>
-                        <p className="text-sm text-gray-900 dark:text-white">{result.script_pub_type}</p>
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('searchResults.createdBlock')}</label>
-                        <p className="text-sm text-gray-900 dark:text-white">{result.created_block.toLocaleString()}</p>
-                      </div>
-                      {result.created_block_timestamp && (
-                        <div>
-                          <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('searchResults.createdBlockTimestamp')}</label>
-                          <p className="text-sm text-gray-900 dark:text-white">{formatTimestamp(result.created_block_timestamp)}</p>
-                        </div>
-                      )}
-                    </div>
+    <Panel title={t('search.results')} actions={
+        <span>
+          <span className="mono text-fg">{results.length}</span> {t('search.result', { count: results.length })}{' '}
+          {t('search.foundFor')} <span className="mono break-all text-fg">{query}</span>
+        </span>
+      } reveal={false}>
+      <div className="divide-y divide-rule">
+        {results.map((result, index) => {
+          // Render Address Status Result
+          if (isAddressStatus(result)) {
+            const riskLevel = calculateUTXORiskLevel(result.script_pub_type, result.reused)
+            const isCompromised = riskLevel === 'High'
 
-                    {/* Risk Scores Section */}
-                    {(result.risk_score !== undefined || result.balance_risk_score !== undefined || result.age_risk_score !== undefined) && (
-                      <div className="mt-4 p-4 bg-white dark:bg-zinc-900 rounded-lg border border-[#E9ECF0] dark:border-zinc-700">
-                        <div className="flex items-center justify-between mb-3">
-                          <h5 className="text-sm font-semibold text-gray-700 dark:text-gray-300">{t('searchResults.riskAssessment')}</h5>
-                          {result.risk_score !== undefined && (
-                              <Chip
-                                color={result.risk_score >= 7 ? 'danger' : result.risk_score >= 4 ? 'warning' : 'success'}
-                                variant="flat"
-                                size="sm"
-                                classNames={{
-                                  base: `bubble-chip ${
-                                    result.risk_score >= 7
-                                      ? 'bubble-chip-danger'
-                                      : result.risk_score >= 4
-                                      ? 'bubble-chip-warning'
-                                      : 'bubble-chip-success'
-                                  }`
-                                }}
-                              >
-                              {getScoreLabel(result.risk_score)}
-                            </Chip>
-                          )}
-                        </div>
-                        <div className="space-y-3">
-                          {/* Overall Risk Score */}
-                          {result.risk_score !== undefined && (
+            // Determine compromise reason
+            const getCompromiseReason = () => {
+              if (HIGH_RISK_TYPES.includes(result.script_pub_type)) {
+                return t('searchResults.compromiseReasonBadType', { type: result.script_pub_type })
+              }
+              if (result.reused) {
+                return t('searchResults.compromiseReasonReuse')
+              }
+              return t('searchResults.compromiseReasonGeneric')
+            }
+
+            return (
+              <article key={index} className="rise rise-0 px-5 py-5">
+                <div className="mb-4">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-[15px] font-semibold text-fg">{t('searchResults.addressStatus')}</h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Chip variant="flat" size="sm" classNames={chipClassNames(riskTone(riskLevel))}>
+                        {riskLabel(riskLevel)}
+                      </Chip>
+                      <Chip variant="flat" size="sm" classNames={chipClassNames(result.reused ? 'warning' : 'success')}>
+                        {result.reused ? t('searchResults.reused') : t('searchResults.notReused')}
+                      </Chip>
+                      <Tooltip
+                        content={
+                          <div className="space-y-2">
                             <div>
-                              <div className="flex items-center justify-between mb-1">
-                                <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('searchResults.overallRiskScore')}</label>
-                                <span className={`text-lg font-bold ${getRiskScoreColor(result.risk_score)}`}>
-                                  {result.risk_score.toFixed(2)}/10
-                                </span>
-                              </div>
-                              <div className="w-full bg-gray-200 dark:bg-zinc-800 rounded-full h-2.5">
-                                <div
-                                  className={`h-2.5 rounded-full transition-all ${getRiskScoreBgColor(result.risk_score)}`}
-                                  style={{ width: `${(result.risk_score / 10) * 100}%` }}
-                                />
-                              </div>
+                              <p className="font-semibold mb-1">
+                                {isCompromised ? t('searchResults.compromised') : t('searchResults.notCompromised')}
+                              </p>
+                              <p className="text-xs">
+                                {isCompromised
+                                  ? getCompromiseReason()
+                                  : t('searchResults.notCompromisedDesc')
+                                }
+                              </p>
                             </div>
-                          )}
-                          
-                          {/* Breakdown Scores */}
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-gray-200 dark:border-zinc-700">
-                            {result.balance_risk_score !== undefined && (
+                            {isCompromised && (
                               <div>
-                                <div className="flex items-center justify-between mb-1">
-                                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('searchResults.balanceRisk')}</label>
-                                  <span className={`text-sm font-semibold ${getRiskScoreColor(result.balance_risk_score)}`}>
-                                    {result.balance_risk_score.toFixed(2)}/10
-                                  </span>
-                                </div>
-                                <div className="w-full bg-gray-200 dark:bg-zinc-800 rounded-full h-2">
-                                  <div
-                                    className={`h-2 rounded-full transition-all ${getRiskScoreBgColor(result.balance_risk_score)}`}
-                                    style={{ width: `${(result.balance_risk_score / 10) * 100}%` }}
-                                  />
-                                </div>
-                              </div>
-                            )}
-                            
-                            {result.age_risk_score !== undefined && (
-                              <div>
-                                <div className="flex items-center justify-between mb-1">
-                                  <label className="text-xs font-medium text-gray-600 dark:text-gray-400">{t('searchResults.ageRisk')}</label>
-                                  <span className={`text-sm font-semibold ${getRiskScoreColor(result.age_risk_score)}`}>
-                                    {result.age_risk_score.toFixed(2)}/10
-                                  </span>
-                                </div>
-                                <div className="w-full bg-gray-200 dark:bg-zinc-800 rounded-full h-2">
-                                  <div
-                                    className={`h-2 rounded-full transition-all ${getRiskScoreBgColor(result.age_risk_score)}`}
-                                    style={{ width: `${(result.age_risk_score / 10) * 100}%` }}
-                                  />
-                                </div>
+                                <p className="font-semibold mb-1">{t('searchResults.risk')}:</p>
+                                <p className="text-xs">{riskLabel(riskLevel)}</p>
                               </div>
                             )}
                           </div>
-                        </div>
-                      </div>
-                    )}
+                        }
+                        position="top"
+                      >
+                        <Button
+                          isIconOnly
+                          variant="light"
+                          size="sm"
+                          aria-label={t('searchResults.risk')}
+                          className="text-fg-muted transition-colors hover:text-accent"
+                        >
+                          <AiOutlineQuestionCircle className="h-4 w-4" />
+                        </Button>
+                      </Tooltip>
+                    </div>
                   </div>
-                )
-              }
-              
-              // Render UTXO Result
-              if (isUTXOResult(result)) {
-                const riskLevel = calculateUTXORiskLevel(result.script_pub_type, false)
-                return (
-                  <div key={index} className="bg-white dark:bg-zinc-900 rounded-lg p-4 border border-[#E9ECF0] dark:border-zinc-800">
-                    <div className="mb-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="text-lg font-semibold text-gray-900 dark:text-white">{t('searchResults.utxoDetails')}</h4>
+                  <div className="flex min-w-0 items-center gap-1">
+                    <a
+                      href={`https://mempool.space/address/${result.address}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-data max-w-[300px] truncate text-sm sm:text-base"
+                      title={result.address}
+                    >
+                      {formatAddress(result.address, 30)}
+                    </a>
+                    <CopyButton text={result.address} />
+                  </div>
+                </div>
+
+                <dl className="rounded-lg border border-edge px-4">
+                  <Field label={t('searchResults.balance')}>
+                    {formatValue(result.balance_sat)} BTC
+                    {bitcoinPrice > 0 && (
+                      <span className="ml-2 text-xs text-fg-muted">{formatUSD(result.balance_sat, bitcoinPrice)}</span>
+                    )}
+                  </Field>
+                  <Field label={t('searchResults.utxoCount')}>{result.utxo_count.toLocaleString()}</Field>
+                  <Field label={t('searchResults.scriptType')}>{result.script_pub_type}</Field>
+                  <Field label={t('searchResults.createdBlock')}>{result.created_block.toLocaleString()}</Field>
+                  {result.created_block_timestamp && (
+                    <Field label={t('searchResults.createdBlockTimestamp')}>
+                      {formatTimestamp(result.created_block_timestamp)}
+                    </Field>
+                  )}
+                </dl>
+
+                {/* Risk Scores Section */}
+                {(result.risk_score !== undefined || result.balance_risk_score !== undefined || result.age_risk_score !== undefined) && (
+                  <div className="mt-4 rounded-lg border border-edge bg-thead p-4">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="text-sm font-semibold text-fg">{t('searchResults.riskAssessment')}</h4>
+                      {result.risk_score !== undefined && (
                         <Chip
-                          color={riskLevel === 'High' ? 'danger' : riskLevel === 'Medium' ? 'warning' : 'success'}
                           variant="flat"
                           size="sm"
-                          classNames={{
-                            base: `bubble-chip ${
-                              riskLevel === 'High'
-                                ? 'bubble-chip-danger'
-                                : riskLevel === 'Medium'
-                                ? 'bubble-chip-warning'
-                                : 'bubble-chip-success'
-                            }`
-                          }}
-                        >
-                          {riskLevel} Risk
-                        </Chip>
-                      </div>
-                      <div className="flex items-center space-x-4">
-                        <div className="flex items-center space-x-2 min-w-0">
-                          <a 
-                            href={`https://mempool.space/tx/${result.txid}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm font-mono text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors truncate max-w-[250px]"
-                            title={result.txid}
-                          >
-                            {t('searchResults.txid')} {formatAddress(result.txid, 20)}
-                          </a>
-                          <CopyButton text={result.txid} />
-                        </div>
-                        <span className="text-sm text-gray-500 dark:text-gray-400">{t('searchResults.vout')} {result.vout}</span>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      <div>
-                        <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('searchResults.address')}</label>
-                        <div className="flex items-center space-x-2 min-w-0">
-                          <a 
-                            href={`https://mempool.space/address/${result.address}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm font-mono text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors truncate max-w-[300px]"
-                            title={result.address}
-                          >
-                            {formatAddress(result.address, 30)}
-                          </a>
-                          <CopyButton text={result.address} />
-                        </div>
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('searchResults.value')}</label>
-                        <p className="text-sm font-semibold text-gray-900 dark:text-white">{formatValue(result.value_sat)} BTC</p>
-                        {bitcoinPrice > 0 && (
-                          <p className="text-xs text-gray-500 dark:text-gray-400">{formatUSD(result.value_sat, bitcoinPrice)}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('searchResults.status')}</label>
-                        <p className="text-sm">
-                          {result.spent ? (
-                            <Chip
-                              color="danger"
-                              variant="flat"
-                              size="sm"
-                              classNames={{ base: 'bubble-chip bubble-chip-danger' }}
-                            >
-                              {t('searchResults.spent')}
-                            </Chip>
-                          ) : (
-                            <Chip
-                              color="success"
-                              variant="flat"
-                              size="sm"
-                              classNames={{ base: 'bubble-chip bubble-chip-success' }}
-                            >
-                              {t('searchResults.unspent')}
-                            </Chip>
+                          classNames={chipClassNames(
+                            result.risk_score >= 7 ? 'danger' : result.risk_score >= 4 ? 'warning' : 'success'
                           )}
-                        </p>
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('searchResults.scriptType')}</label>
-                        <p className="text-sm text-gray-900 dark:text-white">{result.script_pub_type}</p>
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('searchResults.createdBlock')}</label>
-                        <p className="text-sm text-gray-900 dark:text-white">{result.created_block.toLocaleString()}</p>
-                      </div>
-                      {result.spent && (
-                        <>
-                          <div>
-                            <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('searchResults.spentByTxid')}</label>
-                            <p className="text-sm font-mono break-all">
-                              <a 
-                                href={`https://mempool.space/tx/${result.spent_by_txid}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline transition-colors"
-                              >
-                                {result.spent_by_txid?.slice(0, 16)}...
-                              </a>
-                            </p>
+                        >
+                          {getScoreLabel(result.risk_score)}
+                        </Chip>
+                      )}
+                    </div>
+                    <div className="space-y-4">
+                      {/* Overall Risk Score */}
+                      {result.risk_score !== undefined && (
+                        <div>
+                          <div className="mb-2 flex items-baseline justify-between gap-2">
+                            <span className="text-sm text-fg-muted">{t('searchResults.overallRiskScore')}</span>
+                            <span className={`mono text-xl ${getRiskScoreColor(result.risk_score)}`}>
+                              {result.risk_score.toFixed(2)}/10
+                            </span>
                           </div>
-                          <div>
-                            <label className="text-xs font-medium text-gray-500 dark:text-gray-400">{t('searchResults.spentBlock')}</label>
-                            <p className="text-sm text-gray-900 dark:text-white">{result.spent_block?.toLocaleString() || 'N/A'}</p>
-                          </div>
-                        </>
+                          <RiskBar score={result.risk_score} />
+                        </div>
+                      )}
+
+                      {/* Breakdown Scores */}
+                      {(result.balance_risk_score !== undefined || result.age_risk_score !== undefined) && (
+                        <div className="grid grid-cols-1 gap-4 border-t border-rule pt-4 md:grid-cols-2">
+                          {result.balance_risk_score !== undefined && (
+                            <div>
+                              <div className="mb-2 flex items-baseline justify-between gap-2">
+                                <span className="text-sm text-fg-muted">{t('searchResults.balanceRisk')}</span>
+                                <span className={`mono text-sm ${getRiskScoreColor(result.balance_risk_score)}`}>
+                                  {result.balance_risk_score.toFixed(2)}/10
+                                </span>
+                              </div>
+                              <RiskBar score={result.balance_risk_score} thin />
+                            </div>
+                          )}
+
+                          {result.age_risk_score !== undefined && (
+                            <div>
+                              <div className="mb-2 flex items-baseline justify-between gap-2">
+                                <span className="text-sm text-fg-muted">{t('searchResults.ageRisk')}</span>
+                                <span className={`mono text-sm ${getRiskScoreColor(result.age_risk_score)}`}>
+                                  {result.age_risk_score.toFixed(2)}/10
+                                </span>
+                              </div>
+                              <RiskBar score={result.age_risk_score} thin />
+                            </div>
+                          )}
+                        </div>
                       )}
                     </div>
                   </div>
-                )
-              }
-              
-              return null
-            })}
-          </div>
-        </div>
+                )}
+              </article>
+            )
+          }
+
+          // Render UTXO Result
+          if (isUTXOResult(result)) {
+            const riskLevel = calculateUTXORiskLevel(result.script_pub_type, false)
+            return (
+              <article key={index} className="rise rise-0 px-5 py-5">
+                <div className="mb-4">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-[15px] font-semibold text-fg">{t('searchResults.utxoDetails')}</h3>
+                    <Chip variant="flat" size="sm" classNames={chipClassNames(riskTone(riskLevel))}>
+                      {riskLevel} Risk
+                    </Chip>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <div className="flex min-w-0 items-center gap-1">
+                      <a
+                        href={`https://mempool.space/tx/${result.txid}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-data max-w-[250px] truncate text-sm"
+                        title={result.txid}
+                      >
+                        {t('searchResults.txid')} {formatAddress(result.txid, 20)}
+                      </a>
+                      <CopyButton text={result.txid} />
+                    </div>
+                    <span className="mono text-sm text-fg-muted">{t('searchResults.vout')} {result.vout}</span>
+                  </div>
+                </div>
+                <dl className="rounded-lg border border-edge px-4">
+                  <Field label={t('searchResults.address')} plain>
+                    <span className="flex min-w-0 items-center gap-1">
+                      <a
+                        href={`https://mempool.space/address/${result.address}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-data max-w-[300px] truncate text-sm"
+                        title={result.address}
+                      >
+                        {formatAddress(result.address, 30)}
+                      </a>
+                      <CopyButton text={result.address} />
+                    </span>
+                  </Field>
+                  <Field label={t('searchResults.value')}>
+                    {formatValue(result.value_sat)} BTC
+                    {bitcoinPrice > 0 && (
+                      <span className="ml-2 text-xs text-fg-muted">{formatUSD(result.value_sat, bitcoinPrice)}</span>
+                    )}
+                  </Field>
+                  <Field label={t('searchResults.status')} plain>
+                    <Chip variant="flat" size="sm" classNames={chipClassNames(result.spent ? 'danger' : 'success')}>
+                      {result.spent ? t('searchResults.spent') : t('searchResults.unspent')}
+                    </Chip>
+                  </Field>
+                  <Field label={t('searchResults.scriptType')}>{result.script_pub_type}</Field>
+                  <Field label={t('searchResults.createdBlock')}>{result.created_block.toLocaleString()}</Field>
+                  {result.spent && (
+                    <>
+                      <Field label={t('searchResults.spentByTxid')}>
+                          <a
+                            href={`https://mempool.space/tx/${result.spent_by_txid}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="link-data"
+                          >
+                            {result.spent_by_txid?.slice(0, 16)}...
+                          </a>
+                      </Field>
+                      <Field label={t('searchResults.spentBlock')}>{result.spent_block?.toLocaleString() || 'N/A'}</Field>
+                    </>
+                  )}
+                </dl>
+              </article>
+            )
+          }
+
+          return null
+        })}
       </div>
-    </div>
+    </Panel>
   )
 }

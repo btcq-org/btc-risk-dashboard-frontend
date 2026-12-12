@@ -3,83 +3,413 @@
 @plugin './hero.ts';
 
 @source "../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
-@custom-variant dark (&:is(.dark *));
 
-/* Theme system using data-theme attribute */
-html[data-theme="dark"] {
+/*
+ * QBTC Risk Explorer, styled with the qbtc.net journey site's system
+ * (website-landing/src/styles/journey.css + components/journey/*):
+ * dark, technical, flat backgrounds from #000000 #181818 #1F1F1F #272727
+ * #313131 #131209; white/10 borders; Geist + Geist Mono; one accent,
+ * #FFA533; one motion curve, cubic-bezier(0.32, 0.72, 0, 1).
+ * Use the roles below (bg-page, bg-panel, text-fg, border-rule, ...).
+ */
+@theme {
+  --color-page: #000000;
+  --color-panel: #181818;      /* .card */
+  --color-thead: #1F1F1F;      /* card header bars, table heads */
+  --color-sunk: #1F1F1F;       /* bar tracks, icon tiles, inputs */
+  --color-raised: #272727;     /* hover, skeletons */
+  --color-band: #131209;       /* warm section band */
+  --color-edge: rgba(255, 255, 255, 0.1);  /* border-white/10 */
+  --color-rule: rgba(255, 255, 255, 0.1);
+  --color-fg: #FFFFFF;
+  --color-fg-muted: #9B9B9B;
+  --color-fg-faint: rgba(255, 255, 255, 0.42);
+  --color-accent: #FFA533;
+  --color-accent-fill: #FFA533;
+  --color-accent-soft: rgba(255, 165, 51, 0.12);
+  --color-reuse: #FFA533;
+  /* Risk status (dashboard-only semantics; not in the journey palette) */
+  --color-danger: #E46A6A;
+  --color-danger-soft: rgba(228, 106, 106, 0.12);
+  --color-success: #4CB878;
+  --color-success-soft: rgba(76, 184, 120, 0.12);
+  --color-ink: #FFFFFF;
+
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+  --container-explorer: 1400px;
+
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --animate-flash: flash 0.9s cubic-bezier(0.32, 0.72, 0, 1);
+
+  @keyframes flash {
+    0% { background-color: rgba(255, 165, 51, 0.22); }
+    100% { background-color: transparent; }
+  }
+}
+
+:root {
+  --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
+  --accent: #ffa533;
+  --muted: #9b9b9b;
   color-scheme: dark;
 }
 
-html[data-theme="light"] {
-  color-scheme: light;
+html {
+  scroll-behavior: smooth;
 }
 
-/* Default to system preference when no data-theme is set */
-html:not([data-theme]) {
-  color-scheme: light dark;
+html, body {
+  background: #000000;
+  color: #FFFFFF;
 }
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
-
-/* Global typography: IBM Plex Sans */
 body {
-  font-family: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont,
-    'Segoe UI', sans-serif;
-  font-weight: 600;
-  font-style: normal;
-  font-size: 22px;
-  line-height: 1; /* 100% */
-  letter-spacing: 0;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* Default text color for light theme */
-html[data-theme="light"] body {
-  color: #0E1726;
+:is(h1, h2, h3, h4) { text-wrap: balance; }
+:is(p, li, dd) { text-wrap: pretty; }
+
+::selection { background: #ffa533; color: #000000; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
-/* Tailwind gray text mapping in light theme */
-/* Primary text */
-html[data-theme="light"] .text-gray-700 {
-  color: #0E1726;
+@layer components {
+  /* journey .mono */
+  .font-tech,
+  .mono {
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum";
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  /* journey .label: mono, xs, uppercase, widest tracking, muted */
+  .label-caps {
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum";
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #9b9b9b;
+  }
+
+  .explorer-container {
+    width: 100%;
+    max-width: var(--container-explorer);
+    margin-inline: auto;
+    padding-inline: 1rem;
+    box-sizing: border-box;
+  }
+  @media (min-width: 640px) {
+    .explorer-container { padding-inline: 1.5rem; }
+  }
+
+  /* journey .card: rounded-2xl, white/10 border, #181818 */
+  .panel {
+    position: relative;
+    background: #181818;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+  }
+  /* Card header bar (journey claim-flow card header) */
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .panel-title {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #FFFFFF;
+  }
+
+  /* Card footer link ("View all blocks →") */
+  .panel-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0 0 1rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #9b9b9b;
+    transition: color 300ms var(--ease-fluid), background-color 300ms var(--ease-fluid);
+  }
+  .panel-cta:hover { color: #FFFFFF; background: #1F1F1F; }
+
+  /* journey .link */
+  .link {
+    color: #9b9b9b;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.2);
+    text-underline-offset: 4px;
+    transition: color 300ms var(--ease-fluid), text-decoration-color 300ms var(--ease-fluid);
+  }
+  .link:hover { color: #ffffff; text-decoration-color: #ffa533; }
+
+  /* Hashes, addresses, heights */
+  .link-data {
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum";
+    color: #ffa533;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: color 300ms var(--ease-fluid), text-decoration-color 300ms var(--ease-fluid);
+  }
+  .link-data:hover { color: #ffffff; text-decoration-color: #ffa533; }
+
+  /* journey nav link: muted → white */
+  .nav-link {
+    font-size: 0.875rem;
+    color: #9b9b9b;
+    transition: color 300ms var(--ease-fluid);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current="page"] { color: #ffffff; }
+
+  /* journey .btn */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 700ms var(--ease-fluid), background-color 300ms var(--ease-fluid), color 300ms var(--ease-fluid);
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: scale(0.98) translateY(1px); transition-duration: 120ms; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: #ffa533; color: #000000; }
+  .btn-primary:hover:not(:disabled) { background: #ffffff; }
+  .btn-ghost { border: 1px solid rgba(255, 255, 255, 0.1); background: #181818; color: #ffffff; }
+  .btn-ghost:hover:not(:disabled) { background: #272727; }
+
+  /* Icon tile (journey claim-flow node) */
+  .row-icon {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #1f1f1f;
+    color: #ffa533;
+  }
+
+  /* Bars (journey signature / supply bars) */
+  .bar-track {
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: #1f1f1f;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: #ffa533;
+    transform-origin: left;
+    animation: bar-grow 1400ms var(--ease-fluid) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .risk-progress { height: 0.5rem; width: 100%; border-radius: 9999px; overflow: hidden; }
+
+  /* Tables: mono labels on the #1F1F1F header bar, white/10 rules */
+  .data-table th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum";
+    font-weight: 400;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #9b9b9b;
+    background: #1f1f1f;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    white-space: nowrap;
+  }
+  .data-table tbody tr { transition: background-color 300ms var(--ease-fluid); }
+  .data-table tbody td { border-bottom: 1px solid rgba(255, 255, 255, 0.1); white-space: nowrap; }
+  .data-table tbody tr:last-child td { border-bottom: 0; }
+  .data-table tbody tr:hover { background: #1f1f1f; }
+
+  /* Rows in list cards */
+  .list-row { transition: background-color 300ms var(--ease-fluid); }
+  .list-row:hover { background: #1f1f1f; }
+
+  /* Dot grid (journey hero) */
+  .dots {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='1' cy='1' r='1' fill='%23ffffff' fill-opacity='0.08'/%3E%3C/svg%3E");
+  }
+
+  /* White-to-grey heading (journey hero h1) */
+  .heading-gradient {
+    background-image: linear-gradient(to right, #ffffff, #9b9b9b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
-/* Secondary text */
-html[data-theme="light"] .text-gray-500,
-html[data-theme="light"] .text-gray-600 {
-  color: #3C4654;
-}
-
-/* Tertiary text */
-html[data-theme="light"] .text-gray-400 {
-  color: #7B8593;
-}
-
-/* Bubble chips for risk/exposure labels */
+/* journey .chip: mono pill, white/10 border. Unlayered so it wins over
+   HeroUI's Chip utilities. */
 .bubble-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 27px;
-  min-height: 27px;
-  width: 114px;
-  border-radius: 6px;
-  padding: 6px 8px;
-  gap: 10px;
-  font-size: 12px;
-  font-weight: 500;
+  gap: 0.25rem;
+  min-height: 22px;
+  height: auto;
+  max-width: none;
+  border-radius: 9999px;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum";
+  font-size: 0.75rem;
+  font-weight: 400;
+  white-space: nowrap;
+  color: #9b9b9b;
+}
+.bubble-chip > span { padding: 0; }
+.bubble-chip-danger { border-color: rgba(228, 106, 106, 0.4); color: #E46A6A; }
+.bubble-chip-warning { border-color: rgba(255, 165, 51, 0.4); color: #ffa533; }  /* journey .chip-accent */
+.bubble-chip-success { border-color: rgba(76, 184, 120, 0.4); color: #4CB878; }
+.bubble-chip-neutral { border-color: rgba(255, 255, 255, 0.1); color: #9b9b9b; }
+
+/* ----------------------------------------------------------------
+ * Motion: one curve, cubic-bezier(0.32, 0.72, 0, 1) (journey.css)
+ * ---------------------------------------------------------------- */
+
+/* Entrance on load: heavy fade up with blur (journey [data-reveal]) */
+@keyframes qbtc-rise {
+  from { opacity: 0; transform: translateY(64px); filter: blur(12px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+.rise { animation: qbtc-rise 900ms var(--ease-fluid) both; }
+.rise-0 { animation-delay: 0ms; }
+.rise-1 { animation-delay: 100ms; }
+.rise-2 { animation-delay: 200ms; }
+.rise-3 { animation-delay: 300ms; }
+.rise-4 { animation-delay: 400ms; }
+.rise-5 { animation-delay: 500ms; }
+
+/* Scroll reveal: same motion, triggered by IntersectionObserver */
+.reveal {
+  opacity: 0;
+  transform: translateY(64px);
+  filter: blur(12px);
+  transition: opacity 900ms var(--ease-fluid), transform 900ms var(--ease-fluid), filter 900ms var(--ease-fluid);
+}
+.reveal.is-visible { opacity: 1; transform: none; filter: none; }
+.reveal[data-index="1"] { transition-delay: 120ms; }
+.reveal[data-index="2"] { transition-delay: 240ms; }
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
 }
 
-.bubble-chip-danger {
-  background: #D740401A;
-  color: #D74040;
+/* Per-section progress: an accent bar sweeping inside the card's top edge
+   while that section's data refreshes. */
+.loading-rule {
+  position: absolute;
+  top: 0;
+  left: 1rem;
+  right: 1rem;
+  height: 2px;
+  border-radius: 9999px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.loading-rule::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: 9999px;
+  background: #ffa533;
+  animation: loading-sweep 1.4s var(--ease-fluid) infinite;
+}
+@keyframes loading-sweep {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(250%); }
 }
 
-.bubble-chip-warning {
-  background: #F7931A1A;
-  color: #F7931A;
+/* journey .pulse-dot */
+.live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #ffa533;
 }
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.6); }
+}
+.animate-pulse-dot { animation: pulse-dot 2.4s var(--ease-fluid) infinite; }
 
-.bubble-chip-success {
-  background: #2792521A;
-  color: #279252;
+/* Count-up underline (AnimatedNumber `underline`) */
+.counted-underline { position: relative; display: inline-block; }
+.counted-underline::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -4px;
+  height: 2px;
+  border-radius: 9999px;
+  background: #ffa533;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 700ms var(--ease-fluid);
+}
+.counted-underline.is-underlined::after { transform: scaleX(1); }
+
+/* Mobile menu: height animates via grid rows */
+.collapsible {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 500ms var(--ease-fluid);
+}
+.collapsible > * { overflow: hidden; min-height: 0; }
+.collapsible.is-open { grid-template-rows: 1fr; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .rise, .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
 }

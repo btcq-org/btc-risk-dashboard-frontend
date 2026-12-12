@@ -13,14 +13,25 @@
     "unknown": "Desconocido",
     "na": "N/A",
     "no": "No",
-    "yes": "Sí"
+    "yes": "Sí",
+    "loadFailed": "No se pudo cargar",
+    "loadFailedDesc": "El indexador no respondió. Las demás secciones no se ven afectadas.",
+    "retry": "Reintentar",
+    "live": "En vivo",
+    "updating": "Actualizando"
   },
   "navigation": {
     "dashboardRisk": "Panel de Riesgo",
     "about": "Acerca de",
     "settings": "Configuración",
     "qbtcExplorer": "Explorer",
-    "toggleMenu": "Alternar menú"
+    "toggleMenu": "Alternar menú",
+    "home": "Inicio",
+    "blocks": "Bloques",
+    "utxos": "UTXOs",
+    "addresses": "Direcciones",
+    "scriptTypes": "Tipos de script",
+    "riskExplorer": "Explorador de riesgo"
   },
   "header": {
     "btcHeight": "Altura BTC:",
@@ -38,7 +49,16 @@
     "noResultsFor": "No se encontraron resultados para",
     "result": "resultado",
     "results_plural": "resultados",
-    "foundFor": "encontrados para"
+    "foundFor": "encontrados para",
+    "button": "Buscar",
+    "eyebrow": "Consulta",
+    "allFilters": "Todos los filtros",
+    "filterAddress": "Dirección",
+    "filterTxid": "TxID",
+    "filter": "Filtro",
+    "placeholderAll": "Buscar por dirección o TxID",
+    "placeholderAddress": "Buscar por dirección",
+    "placeholderTxid": "Buscar por TxID"
   },
   "metrics": {
     "addressesIndexed": "Direcciones Indexadas",
@@ -53,7 +73,21 @@
     "reused": "reutilizadas",
     "exposurePercentage": "Exposición",
     "reusePercentage": "Reutilización",
-    "ofTotal": "del total"
+    "ofTotal": "del total",
+    "atRisk": "Bitcoin en riesgo cuántico",
+    "ofCirculating": "del suministro circulante",
+    "btcPrice": "Precio BTC",
+    "lastBlock": "Último bloque",
+    "bitcoinBlock": "Bloque de Bitcoin",
+    "scanned": "escaneado",
+    "overview": "Resumen de la red",
+    "exposedAddressesInfo": "Direcciones consideradas expuestas por tipos de script de riesgo o por reutilización.",
+    "exposedBalanceInfo": "Parte del suministro total de BTC en direcciones expuestas, en porcentaje y en USD.",
+    "supplyAtRisk": "Suministro en riesgo cuántico",
+    "byReuse": "Reutilización",
+    "byScriptType": "scripts de riesgo",
+    "ofIndexed": "de las indexadas",
+    "scannedAgo": "escaneado {{time}}"
   },
   "charts": {
     "distributionByCount": "Distribución por Cantidad",
@@ -67,7 +101,8 @@
     "addressReuse": "Reutilización de Dirección",
     "notExposed": "No Expuesto",
     "exposedBadType": "Expuesto (Tipo de Script Malo)",
-    "exposedReuse": "Expuesto (Reutilización)"
+    "exposedReuse": "Expuesto (Reutilización)",
+    "eyebrow": "Exposición por tipo de script"
   },
   "searchResults": {
     "addressStatus": "Estado de Dirección",
@@ -121,13 +156,29 @@
     "exposedBalance": "Balance Expuesto",
     "safeCount": "Cantidad Segura",
     "safeBalance": "Balance Seguro",
-    "percentage": "Porcentaje"
+    "percentage": "Porcentaje",
+    "utxoTypes": "Distribución por tipo de UTXO",
+    "utxoTypesEyebrow": "Desglose",
+    "scriptTypesTitle": "Exposición por tipo de script",
+    "sortedByExposed": "Ordenado por saldo expuesto",
+    "scriptTypesSubtitle": "Cómo se guarda Bitcoin por tipo de script de salida y cuánto tiene una clave pública expuesta.",
+    "viewDetails": "Ver detalles"
   },
   "latest": {
     "latestAddresses": "Últimas Direcciones",
     "latestUtxos": "Últimos UTXOs",
     "latestBlocks": "Últimos Bloques",
-    "viewAll": "Ver Todo →"
+    "viewAll": "Ver Todo →",
+    "eyebrow": "En vivo",
+    "refresh": "Actualizar lista",
+    "latestExposedAddresses": "Últimas direcciones",
+    "viewAllBlocks": "Ver todos los bloques",
+    "viewAllAddresses": "Ver todas las direcciones",
+    "viewAllUtxos": "Ver todos los UTXOs",
+    "blocksSubtitle": "Los bloques más recientes escaneados por el indexador de riesgo de QBTC.",
+    "utxosSubtitle": "Las salidas no gastadas más recientes, con el riesgo de su tipo de script.",
+    "addressesSubtitle": "Las direcciones vistas más recientemente, con reutilización y riesgo cuántico.",
+    "showing": "Mostrando las últimas {{count}}"
   },
   "settings": {
     "title": "Configuración",
@@ -164,5 +215,16 @@
     "title": "Página no encontrada",
     "description": "La página que buscas no existe o se ha movido.",
     "backHome": "Volver al panel"
+  },
+  "hero": {
+    "eyebrow": "Índice en vivo · exposición cuántica de Bitcoin",
+    "title": "Explorador de riesgo cuántico de Bitcoin",
+    "subtitle": "Indexado desde cada bloque de Bitcoin. Actualizado en cada bloque."
+  },
+  "footer": {
+    "tagline": "Seguimos cuánto Bitcoin está detrás de una clave pública expuesta.",
+    "preferences": "Preferencias",
+    "dataSource": "Datos del indexador de riesgo de QBTC",
+    "backToTop": "Volver arriba"
   }
 }

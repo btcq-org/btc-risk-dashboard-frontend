@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Card, CardBody } from '@heroui/react'
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, type PieLabelRenderProps } from 'recharts'
 import { useTranslation } from 'react-i18next'
-import { useDashboardStore } from '../../stores/dashboardStore'
-import { useThemeStore } from '../../stores/themeStore'
+import { useDashboardStore, useResourceState } from '../../stores/dashboardStore'
+import { Panel } from '../common/Panel'
+import { ChartSkeleton } from '../common/LoadingSkeleton'
 
 type ExposureCategory = 'bad_type' | 'reuse' | 'none'
 
@@ -27,23 +27,26 @@ interface ChartLegendProps {
 
 // EXPOSURE_LABELS will be translated in the component using useTranslation
 
+const TOOLTIP_CLASS =
+  'pointer-events-auto max-w-xs touch-none rounded-lg border border-edge bg-panel p-3 text-fg shadow-[0_4px_16px_rgba(17,18,20,0.08)]'
+
 const getExposureTextColor = (category: ExposureCategory) => {
   switch (category) {
     case 'bad_type':
-      return 'text-red-600 dark:text-red-400'
+      return 'text-danger'
     case 'reuse':
-      return 'text-orange-600 dark:text-orange-400'
+      return 'text-accent'
     case 'none':
     default:
-      return 'text-emerald-600 dark:text-emerald-400'
+      return 'text-success'
   }
 }
 
 export const UTXODistributionCharts = () => {
   const { t } = useTranslation()
-  const { metrics } = useDashboardStore()
-  const { getEffectiveTheme } = useThemeStore()
-  const isDark = getEffectiveTheme() === 'dark'
+  const metrics = useDashboardStore((s) => s.metrics)
+  const fetchMetrics = useDashboardStore((s) => s.fetchMetrics)
+  const { initial, refreshing, failed } = useResourceState('metrics')
   const scriptTypeStats = metrics.scriptTypeExposureStats || []
 
   const EXPOSURE_LABELS: Record<ExposureCategory, string> = {
@@ -67,6 +70,25 @@ export const UTXODistributionCharts = () => {
     window.addEventListener('resize', checkMobile)
     return () => window.removeEventListener('resize', checkMobile)
   }, [])
+
+  // Room for the donut plus a legend of up to nine rows (one column on phones).
+  const chartHeight = isMobile ? 520 : 480
+
+  // While the first load is in flight (or failed), hold the layout with
+  // placeholders so the section shows its own progress.
+  if (initial || failed) {
+    return (
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {[t('charts.distributionByCount'), t('charts.distributionByBalance')].map((title, i) => (
+          <Panel key={title} title={title} revealIndex={i} failed={failed} onRetry={fetchMetrics}>
+            <div className="px-5 pb-5 pt-2">
+              <ChartSkeleton height={chartHeight} />
+            </div>
+          </Panel>
+        ))}
+      </div>
+    )
+  }
 
   if (scriptTypeStats.length === 0) {
     return null
@@ -120,11 +142,11 @@ export const UTXODistributionCharts = () => {
     if (active && payload && payload.length) {
       const data = payload[0].payload as ChartData
       return (
-        <div className="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-lg shadow-lg p-3 max-w-xs pointer-events-auto touch-none">
-          <p className="font-semibold text-gray-900 dark:text-white mb-1">{data.name}</p>
-          <p className="text-sm text-gray-600 dark:text-gray-400">{t('charts.shareOfExposedAddresses', { percentage: data.percentage.toFixed(2) })}</p>
-          <p className="text-sm text-gray-600 dark:text-gray-400">{t('charts.exposedAddresses', { replace: (formatCount(data.value)) })}</p>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+        <div className={TOOLTIP_CLASS}>
+          <p className="mb-2 mono text-sm font-medium text-fg">{data.name}</p>
+          <p className="text-xs text-fg-muted">{t('charts.shareOfExposedAddresses', { percentage: data.percentage.toFixed(2) })}</p>
+          <p className="text-xs text-fg-muted">{t('charts.exposedAddresses', { replace: (formatCount(data.value)) })}</p>
+          <p className="text-xs text-fg-muted">
             {t('charts.cause')}{' '}
             <span className={`font-semibold ${getExposureTextColor(data.exposureCategory)}`}>
               {data.exposureLabel}
@@ -140,13 +162,13 @@ export const UTXODistributionCharts = () => {
     if (active && payload && payload.length) {
       const data = payload[0].payload as ChartData
       return (
-        <div className="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-lg shadow-lg p-3 max-w-xs pointer-events-auto touch-none">
-          <p className="font-semibold text-gray-900 dark:text-white mb-1">{data.name}</p>
-          <p className="text-sm text-gray-600 dark:text-gray-400">{t('charts.shareOfExposedBalance', { percentage: data.percentage.toFixed(2) })}</p>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+        <div className={TOOLTIP_CLASS}>
+          <p className="mb-2 mono text-sm font-medium text-fg">{data.name}</p>
+          <p className="text-xs text-fg-muted">{t('charts.shareOfExposedBalance', { percentage: data.percentage.toFixed(2) })}</p>
+          <p className="text-xs text-fg-muted">
             {t('charts.exposedBalance', { balance: formatBalance(data.value) })}
           </p>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-xs text-fg-muted">
             {t('charts.cause')}{' '}
             <span className={`font-semibold ${getExposureTextColor(data.exposureCategory)}`}>
               {data.exposureLabel}
@@ -178,11 +200,13 @@ export const UTXODistributionCharts = () => {
       <text 
         x={x} 
         y={y} 
-        fill={isDark ? "#e5e7eb" : "#000000"} 
-        textAnchor={x > cx ? 'start' : 'end'} 
+        fill="#FFFFFF"
+        textAnchor={x > cx ? 'start' : 'end'}
         dominantBaseline="central"
-        fontSize={isMobile ? 11 : 14}
+        fontFamily="Geist Mono Variable, ui-monospace, monospace"
+        fontSize={isMobile ? 10 : 12}
         fontWeight="500"
+        letterSpacing="0.04em"
       >
         {name}
       </text>
@@ -210,7 +234,7 @@ export const UTXODistributionCharts = () => {
         y1={y1}
         x2={x2}
         y2={y2}
-        stroke={isDark ? '#4b5563' : '#9ca3af'}
+        stroke="rgba(255,255,255,0.2)"
         strokeWidth={1}
       />
     )
@@ -224,7 +248,7 @@ export const UTXODistributionCharts = () => {
     const baseColor = COLORS[colorIndex]
 
     if (entry.exposureCategory === 'bad_type') {
-      const dotColor = isDark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.7)'
+      const dotColor = 'rgba(0,0,0,0.7)'
       return {
         backgroundColor: baseColor,
         backgroundImage: `radial-gradient(circle at 4px 4px, ${dotColor} 1.5px, transparent 0)`,
@@ -233,7 +257,7 @@ export const UTXODistributionCharts = () => {
     }
 
     if (entry.exposureCategory === 'reuse') {
-      const stripeColor = isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.4)'
+      const stripeColor = 'rgba(0,0,0,0.4)'
       return {
         backgroundColor: baseColor,
         backgroundImage: `linear-gradient(135deg, ${stripeColor} 25%, transparent 25%, transparent 50%, ${stripeColor} 50%, ${stripeColor} 75%, transparent 75%, transparent)`,
@@ -254,7 +278,7 @@ export const UTXODistributionCharts = () => {
     }
 
     return (
-      <ul className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs sm:text-sm">
+      <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 border-t border-rule pt-4 text-xs sm:grid-cols-2">
         {payload.map((entry) => {
           const item = entry.payload as ChartData
           const swatchStyle = getLegendSwatchStyle(item, data)
@@ -262,17 +286,17 @@ export const UTXODistributionCharts = () => {
           return (
             <li
               key={item.name}
-              className="flex items-center gap-2 min-w-0 text-gray-600 dark:text-gray-300"
+              className="flex min-w-0 items-center gap-2 text-fg-muted"
             >
               <span
-                className="h-2.5 w-2.5 rounded-full shrink-0"
+                className="h-2.5 w-2.5 shrink-0 rounded-sm"
                 style={swatchStyle}
               />
               <span className="truncate">
-                <span className="font-medium text-gray-900 dark:text-gray-100">
+                <span className="mono text-fg">
                   {item.name}
                 </span>
-                <span className="ml-1 text-gray-500 dark:text-gray-400">
+                <span className="ml-1 text-fg-muted">
                   ({item.percentage.toFixed(1)}%) • {item.exposureLabel}
                 </span>
               </span>
@@ -288,17 +312,9 @@ export const UTXODistributionCharts = () => {
     return null
   }
 
-  const COLORS = [
-    '#F7931A',
-    '#9A6015',
-    '#E75213',
-    '#F7C31A',
-    '#7B8593',
-    '#D9D9D9',
-    '#3C4653',
-    '#DDE72E',
-    '#FFEFBD'
-  ]
+  // Explorer palette (light): accent orange first, then deep orange, greys, risk red.
+  // Journey palette: the #FFA533 accent first, then coin gold, #9B9B9B and white neutrals.
+  const COLORS = ['#FFA533', '#9B9B9B', '#DC9B1A', '#FFFFFF', '#FFD299', '#5F5F5F', '#B36B0E', '#C8C8C8', '#313131']
 
   const renderPatternDefs = (
     data: ChartData[],
@@ -317,7 +333,7 @@ export const UTXODistributionCharts = () => {
               height={8}
             >
               <rect width="8" height="8" fill={baseColor} />
-              <circle cx="4" cy="4" r="1.5" fill={isDark ? '#ffffff' : '#000000'} opacity={isDark ? 0.3 : 0.4} />
+              <circle cx="4" cy="4" r="1.5" fill="#000000" opacity={0.4} />
             </pattern>
           )
         }
@@ -332,7 +348,7 @@ export const UTXODistributionCharts = () => {
               patternTransform="rotate(45)"
             >
               <rect width="8" height="8" fill={baseColor} />
-              <rect width="4" height="8" fill={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.2)'} />
+              <rect width="4" height="8" fill="rgba(0,0,0,0.2)" />
             </pattern>
           )
         }
@@ -354,28 +370,26 @@ export const UTXODistributionCharts = () => {
 
   return (
     <div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Count Distribution Chart */}
         {countData.length > 0 && (
-          <Card className="border border-[#E9ECF0] dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-[0_4px_14.2px_0_#3C465424]">
-            <CardBody className="p-6 pt-4">
-              <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">
-                {t('charts.distributionByCount')}
-              </h3>
-              <div className="mt-2 mb-4 h-px bg-[#E9ECF0] dark:bg-zinc-800" />
-              <ResponsiveContainer width="100%" height={isMobile ? 400 : 500}>
+          <Panel title={t('charts.distributionByCount')} revealIndex={0} refreshing={refreshing}>
+            <div className="px-3 pb-5 pt-2 sm:px-5">
+              <ResponsiveContainer width="100%" height={chartHeight}>
                 <PieChart margin={{ bottom: 0, top: 0, left: 0, right: 0 }}>
                   <Pie
                     data={countData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={isMobile ? 60 : 90}
-                    outerRadius={isMobile ? 100 : 140}
+                    innerRadius={isMobile ? 56 : 72}
+                    outerRadius={isMobile ? 88 : 112}
                     paddingAngle={0}
                     dataKey="value"
+                    animationDuration={1400}
+                    animationEasing="ease-out"
                     labelLine={renderLabelLine}
                     label={renderCustomLabel}
-                    stroke={isDark ? "#1f2937" : "#ffffff"}
+                    stroke="#181818"
                     strokeWidth={1}
                   >
                     {renderPatternDefs(countData, 'count')}
@@ -383,7 +397,7 @@ export const UTXODistributionCharts = () => {
                       <Cell
                         key={`cell-count-${index}`}
                         fill={getFillForEntry(entry, index, 'count')}
-                        stroke={isDark ? '#1f2937' : '#ffffff'}
+                        stroke="#181818"
                         strokeWidth={1}
                       />
                     ))}
@@ -395,31 +409,29 @@ export const UTXODistributionCharts = () => {
                   <Legend content={renderLegendFor(countData)} />
                 </PieChart>
               </ResponsiveContainer>
-            </CardBody>
-          </Card>
+            </div>
+          </Panel>
         )}
 
         {/* Balance Distribution Chart */}
         {balanceData.length > 0 && (
-          <Card className="border border-[#E9ECF0] dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-[0_4px_14.2px_0_#3C465424]">
-            <CardBody className="p-6 pt-4">
-              <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300">
-                {t('charts.distributionByBalance')}
-              </h3>
-              <div className="mt-2 mb-4 h-px bg-[#E9ECF0] dark:bg-zinc-800" />
-              <ResponsiveContainer width="100%" height={isMobile ? 400 : 500}>
+          <Panel title={t('charts.distributionByBalance')} revealIndex={1} refreshing={refreshing}>
+            <div className="px-3 pb-5 pt-2 sm:px-5">
+              <ResponsiveContainer width="100%" height={chartHeight}>
                 <PieChart margin={{ bottom: 0, top: 10, left: 0, right: 0 }}>
                   <Pie
                     data={balanceData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={isMobile ? 60 : 90}
-                    outerRadius={isMobile ? 100 : 140}
+                    innerRadius={isMobile ? 56 : 72}
+                    outerRadius={isMobile ? 88 : 112}
                     paddingAngle={0}
                     dataKey="value"
+                    animationDuration={1400}
+                    animationEasing="ease-out"
                     labelLine={renderLabelLine}
                     label={renderCustomLabel}
-                    stroke={isDark ? "#1f2937" : "#ffffff"}
+                    stroke="#181818"
                     strokeWidth={1}
                   >
                     {renderPatternDefs(balanceData, 'balance')}
@@ -427,7 +439,7 @@ export const UTXODistributionCharts = () => {
                       <Cell
                         key={`cell-balance-${index}`}
                         fill={getFillForEntry(entry, index, 'balance')}
-                        stroke={isDark ? '#1f2937' : '#ffffff'}
+                        stroke="#181818"
                         strokeWidth={1}
                       />
                     ))}
@@ -439,8 +451,8 @@ export const UTXODistributionCharts = () => {
                   <Legend content={renderLegendFor(balanceData)} />
                 </PieChart>
               </ResponsiveContainer>
-            </CardBody>
-          </Card>
+            </div>
+          </Panel>
         )}
       </div>
     </div>
