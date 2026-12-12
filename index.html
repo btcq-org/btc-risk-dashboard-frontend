@@ -13,10 +13,25 @@
       name="description"
       content="Track how much Bitcoin is exposed to quantum attacks: addresses with revealed public keys from address reuse and high-risk script types, indexed from the chain."
     />
-    <!-- Mobile browser bar colour, matching the header's top strip (bg-gray-50 / dark:bg-zinc-900).
+    <!-- Mobile browser bar colour, matching the page background (white / black).
          src/stores/themeStore.ts overrides both when the user picks a theme explicitly. -->
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F9FAFB" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#18181B" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#000000" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
+    <!-- Set the theme before first paint so the page doesn't flash. Dark by default, as on qbtc.net. -->
+    <script>
+      (function () {
+        try {
+          var stored = JSON.parse(localStorage.getItem('theme-storage') || 'null')
+          var theme = stored && stored.state && stored.state.theme
+          if (theme === 'system') {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          } else if (theme !== 'light') {
+            theme = 'dark'
+          }
+          document.documentElement.setAttribute('data-theme', theme)
+        } catch (e) {}
+      })()
+    </script>
 
     <!-- Link previews (Slack, X, Telegram, WhatsApp, Discord, LinkedIn, iMessage).
          These bots don't run JavaScript, so the tags must stay static here.

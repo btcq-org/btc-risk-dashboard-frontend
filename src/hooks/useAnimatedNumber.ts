@@ -1,56 +1,78 @@
 import { useState, useEffect, useRef } from 'react'
 
+interface AnimatedNumberOptions {
+  /** Count up from 0 on first render (qbtc.net's count-up), not just on change. */
+  fromZero?: boolean
+  /** Called once the number lands on its target. */
+  onComplete?: () => void
+}
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
 /**
- * Hook that animates a number from its current value to a target value
+ * qbtc.net's counter curve: 90% linear then a 10% cubic ease-out settle, so
+ * the rate reads honestly and the landing is soft.
+ */
+export const counterEase = (t: number) =>
+  t < 0.9 ? t : 0.9 + (1 - Math.pow(1 - (t - 0.9) / 0.1, 3)) * 0.1
+
+/**
+ * Animates a number from its current value to a target value.
  * @param targetValue The target number to animate to
  * @param duration Duration of the animation in milliseconds (default: 1000ms)
  * @returns The current animated value
  */
-export const useAnimatedNumber = (targetValue: number, duration: number = 1000): number => {
-  const [currentValue, setCurrentValue] = useState(targetValue)
+export const useAnimatedNumber = (
+  targetValue: number,
+  duration: number = 1000,
+  { fromZero = false, onComplete }: AnimatedNumberOptions = {}
+): number => {
+  const startAtZero = fromZero && !prefersReducedMotion()
+  const [currentValue, setCurrentValue] = useState(startAtZero ? 0 : targetValue)
   const animationFrameRef = useRef<number | null>(null)
-  const currentValueRef = useRef(targetValue)
-  const prevTargetRef = useRef(targetValue)
-
-  // Keep ref in sync with state
-  useEffect(() => {
-    currentValueRef.current = currentValue
-  }, [currentValue])
+  const currentValueRef = useRef(startAtZero ? 0 : targetValue)
+  const prevTargetRef = useRef(startAtZero ? 0 : targetValue)
+  const onCompleteRef = useRef(onComplete)
 
   useEffect(() => {
-    // If the target hasn't changed, don't animate
+    onCompleteRef.current = onComplete
+  }, [onComplete])
+
+  useEffect(() => {
     if (prevTargetRef.current === targetValue) {
       return
     }
 
-    // Cancel any ongoing animation
     if (animationFrameRef.current !== null) {
       cancelAnimationFrame(animationFrameRef.current)
+    }
+    prevTargetRef.current = targetValue
+
+    if (prefersReducedMotion()) {
+      setCurrentValue(targetValue)
+      currentValueRef.current = targetValue
+      onCompleteRef.current?.()
+      return
     }
 
     const startValue = currentValueRef.current
     const difference = targetValue - startValue
-    const startTime = Date.now()
-    prevTargetRef.current = targetValue
+    const startTime = performance.now()
 
-    const animate = () => {
-      const elapsed = Date.now() - startTime
-      const progress = Math.min(elapsed / duration, 1)
-
-      // Easing function for smooth animation (ease-out)
-      const easedProgress = 1 - Math.pow(1 - progress, 3)
-
-      const newValue = Math.round(startValue + difference * easedProgress)
+    const animate = (now: number) => {
+      const progress = Math.min((now - startTime) / duration, 1)
+      const newValue = Math.round(startValue + difference * counterEase(progress))
       setCurrentValue(newValue)
       currentValueRef.current = newValue
 
       if (progress < 1) {
         animationFrameRef.current = requestAnimationFrame(animate)
       } else {
-        // Ensure we end exactly at the target value
         setCurrentValue(targetValue)
         currentValueRef.current = targetValue
         animationFrameRef.current = null
+        onCompleteRef.current?.()
       }
     }
 
@@ -60,10 +82,11 @@ export const useAnimatedNumber = (targetValue: number, duration: number = 1000):
       if (animationFrameRef.current !== null) {
         cancelAnimationFrame(animationFrameRef.current)
         animationFrameRef.current = null
+        // Let the next run (or StrictMode's re-run) pick up from here.
+        prevTargetRef.current = currentValueRef.current
       }
     }
   }, [targetValue, duration])
 
   return currentValue
 }
-

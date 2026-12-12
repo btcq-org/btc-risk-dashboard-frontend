@@ -13,7 +13,12 @@
     "unknown": "Desconocido",
     "na": "N/A",
     "no": "No",
-    "yes": "Sí"
+    "yes": "Sí",
+    "loadFailed": "No se pudo cargar",
+    "loadFailedDesc": "El indexador no respondió. Las demás secciones no se ven afectadas.",
+    "retry": "Reintentar",
+    "live": "En vivo",
+    "updating": "Actualizando"
   },
   "navigation": {
     "dashboardRisk": "Panel de Riesgo",
@@ -38,7 +43,9 @@
     "noResultsFor": "No se encontraron resultados para",
     "result": "resultado",
     "results_plural": "resultados",
-    "foundFor": "encontrados para"
+    "foundFor": "encontrados para",
+    "button": "Buscar",
+    "eyebrow": "Consulta"
   },
   "metrics": {
     "addressesIndexed": "Direcciones Indexadas",
@@ -53,7 +60,16 @@
     "reused": "reutilizadas",
     "exposurePercentage": "Exposición",
     "reusePercentage": "Reutilización",
-    "ofTotal": "del total"
+    "ofTotal": "del total",
+    "atRisk": "Bitcoin en riesgo cuántico",
+    "ofCirculating": "del suministro circulante",
+    "btcPrice": "Precio BTC",
+    "lastBlock": "Último bloque",
+    "bitcoinBlock": "Bloque de Bitcoin",
+    "scanned": "escaneado",
+    "overview": "Resumen de la red",
+    "exposedAddressesInfo": "Direcciones consideradas expuestas por tipos de script de riesgo o por reutilización.",
+    "exposedBalanceInfo": "Parte del suministro total de BTC en direcciones expuestas, en porcentaje y en USD."
   },
   "charts": {
     "distributionByCount": "Distribución por Cantidad",
@@ -67,7 +83,8 @@
     "addressReuse": "Reutilización de Dirección",
     "notExposed": "No Expuesto",
     "exposedBadType": "Expuesto (Tipo de Script Malo)",
-    "exposedReuse": "Expuesto (Reutilización)"
+    "exposedReuse": "Expuesto (Reutilización)",
+    "eyebrow": "Exposición por tipo de script"
   },
   "searchResults": {
     "addressStatus": "Estado de Dirección",
@@ -121,13 +138,17 @@
     "exposedBalance": "Balance Expuesto",
     "safeCount": "Cantidad Segura",
     "safeBalance": "Balance Seguro",
-    "percentage": "Porcentaje"
+    "percentage": "Porcentaje",
+    "utxoTypes": "Distribución por tipo de UTXO",
+    "utxoTypesEyebrow": "Desglose"
   },
   "latest": {
     "latestAddresses": "Últimas Direcciones",
     "latestUtxos": "Últimos UTXOs",
     "latestBlocks": "Últimos Bloques",
-    "viewAll": "Ver Todo →"
+    "viewAll": "Ver Todo →",
+    "eyebrow": "En vivo",
+    "refresh": "Actualizar lista"
   },
   "settings": {
     "title": "Configuración",
@@ -164,5 +185,10 @@
     "title": "Página no encontrada",
     "description": "La página que buscas no existe o se ha movido.",
     "backHome": "Volver al panel"
+  },
+  "hero": {
+    "eyebrow": "Índice en vivo · exposición cuántica de Bitcoin",
+    "title": "¿Cuánto Bitcoin está expuesto a un ataque cuántico?",
+    "subtitle": "Cada dirección que ha revelado su clave pública, por reutilización o por un tipo de script de alto riesgo, indexada desde la cadena y actualizada en cada bloque."
   }
 }

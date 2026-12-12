@@ -1,266 +1,291 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useDashboardStore } from '../../stores/dashboardStore'
-import { CardSkeleton } from '../common/LoadingSkeleton'
+import { useDashboardStore, useResourceState } from '../../stores/dashboardStore'
+import { MetricSkeleton, Skeleton } from '../common/LoadingSkeleton'
+import { AnimatedNumber } from '../common/AnimatedNumber'
 import { HIGH_RISK_TYPES } from '../../utils/riskLevel'
 import { Tooltip } from '../common/Tooltip'
 
-// Etherscan-style outline icons (light gray/white)
-const IconBTC = () => (
-  <svg width="10" height="14" viewBox="0 0 10 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M4.688 11.7181C7.97067 12.2968 8.78133 7.70146 5.49867 7.12212M4.688 11.7181L0.75 11.0235M4.688 11.7181L4.45733 13.0315M2.87267 6.65946L5.49933 7.12212C8.782 7.70146 9.59267 3.10546 6.30933 2.52679L2.37 1.83212M6.30867 2.52679L6.54067 1.21346M1.83 12.5681L3.914 0.750122" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-  </svg>
+const SAT = 100_000_000
 
-)
-const IconGlobe = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <g clip-path="url(#clip0_78_9390)">
-      <path d="M14.4866 12L9.15329 2.66665C9.037 2.46146 8.86836 2.29078 8.66457 2.17203C8.46078 2.05329 8.22915 1.99072 7.99329 1.99072C7.75743 1.99072 7.52579 2.05329 7.322 2.17203C7.11822 2.29078 6.94958 2.46146 6.83329 2.66665L1.49995 12C1.38241 12.2036 1.32077 12.4346 1.32129 12.6697C1.32181 12.9047 1.38447 13.1355 1.50292 13.3385C1.62136 13.5416 1.79138 13.7097 1.99575 13.8259C2.20011 13.942 2.43156 14.0021 2.66662 14H13.3333C13.5672 13.9997 13.797 13.938 13.9995 13.8208C14.202 13.7037 14.3701 13.5354 14.487 13.3327C14.6038 13.1301 14.6653 12.9002 14.6653 12.6663C14.6652 12.4324 14.6036 12.2026 14.4866 12Z" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M8 6V8.66667" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M8 11.3333H8.00667" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    </g>
-    <defs>
-      <clipPath id="clip0_78_9390">
-        <rect width="16" height="16" fill="white" />
-      </clipPath>
-    </defs>
-  </svg>
+const formatBTC = (satoshi: number) => {
+  if (satoshi === 0) return '0'
+  const btc = satoshi / SAT
+  if (btc >= 1_000_000) return `${(btc / 1_000_000).toFixed(2)}M`
+  if (btc >= 1_000) return `${(btc / 1_000).toFixed(2)}K`
+  return btc.toFixed(8)
+}
 
-)
-const IconUsers = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <g clip-path="url(#clip0_78_9973)">
-      <path d="M1.33301 14C1.33295 12.9736 1.6291 11.9689 2.1859 11.1066C2.74271 10.2443 3.53652 9.56099 4.47207 9.13869C5.40762 8.71638 6.44517 8.57301 7.46018 8.7258C8.4752 8.87858 9.42456 9.32101 10.1943 10" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M6.66634 8.66667C8.50729 8.66667 9.99967 7.17428 9.99967 5.33333C9.99967 3.49238 8.50729 2 6.66634 2C4.82539 2 3.33301 3.49238 3.33301 5.33333C3.33301 7.17428 4.82539 8.66667 6.66634 8.66667Z" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M12.667 10.6667V14.6667" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M14.667 12.6667H10.667" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    </g>
-  </svg>
-)
-const IconExposedAddresses = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <g clip-path="url(#clip0_78_9390)">
-      <path d="M14.4866 12L9.15329 2.66665C9.037 2.46146 8.86836 2.29078 8.66457 2.17203C8.46078 2.05329 8.22915 1.99072 7.99329 1.99072C7.75743 1.99072 7.52579 2.05329 7.322 2.17203C7.11822 2.29078 6.94958 2.46146 6.83329 2.66665L1.49995 12C1.38241 12.2036 1.32077 12.4346 1.32129 12.6697C1.32181 12.9047 1.38447 13.1355 1.50292 13.3385C1.62136 13.5416 1.79138 13.7097 1.99575 13.8259C2.20011 13.942 2.43156 14.0021 2.66662 14H13.3333C13.5672 13.9997 13.797 13.938 13.9995 13.8208C14.202 13.7037 14.3701 13.5354 14.487 13.3327C14.6038 13.1301 14.6653 12.9002 14.6653 12.6663C14.6652 12.4324 14.6036 12.2026 14.4866 12Z" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M8 6V8.66667" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M8 11.3333H8.00667" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    </g>
-    <defs>
-      <clipPath id="clip0_78_9390">
-        <rect width="16" height="16" fill="white" />
-      </clipPath>
-    </defs>
-  </svg>
-)
-const IconExposedBalance = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <g clip-path="url(#clip0_78_9390)">
-      <path d="M14.4866 12L9.15329 2.66665C9.037 2.46146 8.86836 2.29078 8.66457 2.17203C8.46078 2.05329 8.22915 1.99072 7.99329 1.99072C7.75743 1.99072 7.52579 2.05329 7.322 2.17203C7.11822 2.29078 6.94958 2.46146 6.83329 2.66665L1.49995 12C1.38241 12.2036 1.32077 12.4346 1.32129 12.6697C1.32181 12.9047 1.38447 13.1355 1.50292 13.3385C1.62136 13.5416 1.79138 13.7097 1.99575 13.8259C2.20011 13.942 2.43156 14.0021 2.66662 14H13.3333C13.5672 13.9997 13.797 13.938 13.9995 13.8208C14.202 13.7037 14.3701 13.5354 14.487 13.3327C14.6038 13.1301 14.6653 12.9002 14.6653 12.6663C14.6652 12.4324 14.6036 12.2026 14.4866 12Z" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M8 6V8.66667" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M8 11.3333H8.00667" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    </g>
-    <defs>
-      <clipPath id="clip0_78_9390">
-        <rect width="16" height="16" fill="white" />
-      </clipPath>
-    </defs>
-  </svg>
-)
-const IconCube = () => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M14 5.33335C13.9998 5.09953 13.938 4.86989 13.821 4.66746C13.704 4.46503 13.5358 4.29692 13.3333 4.18002L8.66667 1.51335C8.46397 1.39633 8.23405 1.33472 8 1.33472C7.76595 1.33472 7.53603 1.39633 7.33333 1.51335L2.66667 4.18002C2.46418 4.29692 2.29599 4.46503 2.17897 4.66746C2.06196 4.86989 2.00024 5.09953 2 5.33335V10.6667C2.00024 10.9005 2.06196 11.1301 2.17897 11.3326C2.29599 11.535 2.46418 11.7031 2.66667 11.82L7.33333 14.4867C7.53603 14.6037 7.76595 14.6653 8 14.6653C8.23405 14.6653 8.46397 14.6037 8.66667 14.4867L13.3333 11.82C13.5358 11.7031 13.704 11.535 13.821 11.3326C13.938 11.1301 13.9998 10.9005 14 10.6667V5.33335Z" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M2.2002 4.66669L8.0002 8.00002L13.8002 4.66669" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M8 14.6667V8" stroke="#3C4654" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-  </svg>
-)
+const formatUSD = (satoshi: number, bitcoinPrice: number) => {
+  if (satoshi === 0 || bitcoinPrice === 0) return '$0'
+  const usd = (satoshi / SAT) * bitcoinPrice
+  if (usd >= 1_000_000_000) return `$${(usd / 1_000_000_000).toFixed(2)}B`
+  if (usd >= 1_000_000) return `$${(usd / 1_000_000).toFixed(2)}M`
+  if (usd >= 1_000) return `$${(usd / 1_000).toFixed(2)}K`
+  return `$${usd.toFixed(2)}`
+}
 
-const IconInfo = ({ className }: { className?: string }) => (
-  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <path d="M8 14.6667C11.6819 14.6667 14.6667 11.6819 14.6667 8C14.6667 4.3181 11.6819 1.33333 8 1.33333C4.3181 1.33333 1.33333 4.3181 1.33333 8C1.33333 11.6819 4.3181 14.6667 8 14.6667Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M8 7.33333V11.3333" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M8 5H8.00667" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
+const formatUSDPrice = (value: number) =>
+  `$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
-const MetricRow = ({
-  icon: Icon,
-  label,
-  value,
-  subValue,
-  valueRed,
-  hideBorderOnLarge,
-  hideDividerOnLarge,
-  hideBorderOnMobile,
-}: {
-  icon: React.ComponentType<{ className?: string }>
-  label: React.ReactNode
-  value: React.ReactNode
-  subValue?: React.ReactNode
-  valueRed?: boolean
-  hideBorderOnLarge?: boolean
-  hideDividerOnLarge?: boolean
-  hideBorderOnMobile?: boolean
-}) => (
-  <div className="flex flex-1">
-    <div className={`flex-1 py-4 px-4 min-h-[100px] border-b border-gray-200 dark:border-zinc-700 ${hideBorderOnLarge ? 'md:border-b-0' : ''} ${hideBorderOnMobile ? 'max-md:border-b-0' : ''}`}>
-      <div className="flex flex-col">
-        <div className="flex items-center gap-2 min-w-0">
-          <Icon className="w-5 h-5 mt-0.5 shrink-0 text-gray-400 dark:text-gray-400" />
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">
-            {label}
-          </p>
-        </div>
-        <div className="flex flex-col justify-end min-h-[53px]">
-          {subValue && (
-            <p className="mt-0.5 text-xs font-medium text-gray-400 dark:text-gray-400 break-words">
-              {subValue}
-            </p>
-          )}
-          <p
-            className={`mt-1 text-[22px] font-medium leading-tight break-all ${
-              valueRed ? 'text-red-600 dark:text-red-400' : 'text-gray-900 dark:text-white'
-            }`}
-          >
-            {value}
-          </p>
-        </div>
-      </div>
-    </div>
-    <div className={`border-l border-gray-200 dark:border-zinc-700 my-2 hidden md:block ${hideDividerOnLarge ? 'md:hidden' : ''}`}></div>
-  </div>
-)
-
-export const MetricsCards = () => {
-  const { t } = useTranslation()
-  const { metrics, supplyStats, bitcoinPrice, isLoadingMetrics } = useDashboardStore()
+/** Shared derivations for the hero card and the overview grid. */
+const useExposure = () => {
+  const metrics = useDashboardStore((s) => s.metrics)
+  const supplyStats = useDashboardStore((s) => s.supplyStats)
+  const bitcoinPrice = useDashboardStore((s) => s.bitcoinPrice)
 
   const scriptTypeBalances = supplyStats.script_type_balances || {}
   const totalSupply = supplyStats.total_supply_sat || 0
 
-  const fallbackExposedBalance = (() => {
-    const riskyTypes = new Set([
-      ...HIGH_RISK_TYPES.map(type => type.toLowerCase()),
-      'unknown',
-      'nonstandard'
-    ])
-    return Object.entries(scriptTypeBalances).reduce((sum, [type, balance]) => {
-      if (riskyTypes.has(type.toLowerCase())) {
-        return sum + (balance || 0)
-      }
-      return sum
-    }, 0)
-  })()
-
+  const riskyTypes = new Set([...HIGH_RISK_TYPES.map((type) => type.toLowerCase()), 'unknown', 'nonstandard'])
+  const fallbackExposedBalance = Object.entries(scriptTypeBalances).reduce(
+    (sum, [type, balance]) => (riskyTypes.has(type.toLowerCase()) ? sum + (balance || 0) : sum),
+    0
+  )
   const exposedBalance = metrics.exposedBalanceSat ?? fallbackExposedBalance
-
-  const formatBTC = (satoshi: number) => {
-    if (satoshi === 0) return '0'
-    const btc = satoshi / 100_000_000
-    if (btc >= 1_000_000) return `${(btc / 1_000_000).toFixed(2)}M`
-    if (btc >= 1_000) return `${(btc / 1_000).toFixed(2)}K`
-    return btc.toFixed(8)
-  }
-
-  const formatUSD = (satoshi: number) => {
-    if (satoshi === 0 || bitcoinPrice === 0) return '$0'
-    const btc = satoshi / 100_000_000
-    const usd = btc * bitcoinPrice
-    if (usd >= 1_000_000_000) return `$${(usd / 1_000_000_000).toFixed(2)}B`
-    if (usd >= 1_000_000) return `$${(usd / 1_000_000).toFixed(2)}M`
-    if (usd >= 1_000) return `$${(usd / 1_000).toFixed(2)}K`
-    return `$${usd.toFixed(2)}`
-  }
-
   const totalAddressesIndexed = metrics.addressesIndexed || metrics.addressCount || 0
   const exposedAddresses = metrics.exposedAddressCount ?? 0
-  const exposurePercentage = totalAddressesIndexed > 0 ? (exposedAddresses / totalAddressesIndexed) * 100 : 0
-  const exposedBalancePercentage = totalSupply > 0 ? (exposedBalance / totalSupply) * 100 : 0
-  const lastBlockHeight = metrics.currentBitcoinHeight ?? metrics.latestBlock?.height ?? 0
 
-  if (isLoadingMetrics && Object.keys(metrics).length === 0) {
-    return (
-      <div className="rounded-xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
-        <div className="p-5 md:p-6">
-          <CardSkeleton />
-        </div>
-      </div>
-    )
+  return {
+    metrics,
+    bitcoinPrice,
+    totalSupply,
+    exposedBalance,
+    totalAddressesIndexed,
+    exposedAddresses,
+    exposurePercentage: totalAddressesIndexed > 0 ? (exposedAddresses / totalAddressesIndexed) * 100 : 0,
+    exposedBalancePercentage: totalSupply > 0 ? (exposedBalance / totalSupply) * 100 : 0,
+    lastBlockHeight: metrics.currentBitcoinHeight ?? metrics.latestBlock?.height ?? 0,
+    scannedAt: metrics.latestBlock?.ScannedAt,
   }
+}
+
+const InfoTip = ({ content }: { content: string }) => (
+  <Tooltip content={content}>
+    <button
+      type="button"
+      aria-label={content}
+      className="inline-flex h-4 w-4 items-center justify-center rounded-full text-fg-muted transition-colors duration-300 ease-out hover:text-fg"
+    >
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden>
+        <circle cx="8" cy="8" r="6.67" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M8 7.33v4M8 5h.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    </button>
+  </Tooltip>
+)
+
+/**
+ * Hero card: Bitcoin at quantum risk. Same build as the journey hero's
+ * "Signature on the wire" card, with the QBTC coin drifting over its top edge.
+ */
+export const AtRiskCard = () => {
+  const { t } = useTranslation()
+  const x = useExposure()
+  const balanceState = useResourceState('metrics', 'supply')
+  const metricsState = useResourceState('metrics')
+
+  const barPct = Math.max(2, Math.min(100, x.exposedBalancePercentage))
 
   return (
-    <div
-      id="ContentPlaceHolder1_mainboxes"
-      className="card rounded-xl border border-[#E9ECF0] dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-[0_4px_14.2px_0_#3C465424] overflow-hidden px-4"
-    >
-      <div className="flex flex-col md:flex-row">
-        <div className="flex-1">
-          <MetricRow
-            icon={IconBTC}
-            label="BTC PRICE"
-            value={bitcoinPrice > 0 ? `$${bitcoinPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'}
-          />
-          <MetricRow
-            icon={IconGlobe}
-            label={t('metrics.totalSupply')}
-            value={`${formatBTC(totalSupply)} BTC`}
-            subValue={bitcoinPrice > 0 ? formatUSD(totalSupply) : undefined}
-            hideBorderOnLarge
-          />
+    <div className="relative mx-auto w-full max-w-md">
+      <img
+        src="/brand/qbtc-mark-large.webp"
+        alt="The QBTC coin, a gold disc with the slash, B and chevron mark"
+        width={1024}
+        height={1024}
+        className="coin-drift relative z-10 mx-auto w-44 md:w-56"
+        fetchPriority="high"
+      />
+      <section
+        aria-labelledby="at-risk-heading"
+        aria-busy={balanceState.initial || balanceState.refreshing || undefined}
+        className="panel relative -mt-8 px-6 pb-6 pt-12"
+      >
+        {balanceState.refreshing && <span className="loading-rule" aria-hidden />}
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="at-risk-heading" className="label-caps flex items-center gap-1.5">
+            {t('metrics.atRisk')}
+            <InfoTip content={t('metrics.exposedBalanceInfo')} />
+          </h2>
+          <p className="mono flex items-center gap-2 text-xs text-fg-muted">
+            <span className="live-dot animate-pulse-dot" aria-hidden />
+            {t('common.live')}
+          </p>
         </div>
-        <div className="flex-1">
-          <MetricRow
-            icon={IconUsers}
-            label={t('metrics.addressesIndexed')}
-            value={totalAddressesIndexed.toLocaleString()}
-          />
-          <MetricRow
-            icon={IconExposedAddresses}
-            label={
-              <span className="inline-flex items-center gap-1">
-                {t('metrics.exposedAddresses')}
-                <Tooltip content="Addresses that are considered exposed due to risky script types or address reuse.">
-                  <button
-                    type="button"
-                    className="inline-flex h-4 w-4 items-center justify-center text-gray-400 dark:border-zinc-600 dark:text-gray-500"
-                  >
-                    <IconInfo className="h-3 w-3" />
-                  </button>
-                </Tooltip>
-              </span>
-            }
-            value={exposedAddresses.toLocaleString()}
-            subValue={totalAddressesIndexed > 0 ? `${exposurePercentage.toFixed(2)}% ${t('metrics.ofTotal')}` : undefined}
-            hideBorderOnLarge
-          />
+
+        <dl className="mt-6">
+          <dt className="mono flex justify-between text-sm">
+            <span className="text-fg-muted">{t('metrics.exposedBalance')}</span>
+            {!balanceState.initial && x.bitcoinPrice > 0 && (
+              <span className="text-fg">{formatUSD(x.exposedBalance, x.bitcoinPrice)}</span>
+            )}
+          </dt>
+          {balanceState.initial ? (
+            <dd className="mt-3 space-y-4">
+              <Skeleton className="h-10 w-48" />
+              <Skeleton className="h-2 w-full rounded-full" />
+              <Skeleton className="h-3 w-40" />
+            </dd>
+          ) : (
+            <>
+              <dd className="mono mt-2 text-4xl tracking-tight text-fg md:text-5xl">
+                <span className="text-fg-muted">₿</span>{' '}
+                <AnimatedNumber value={x.exposedBalance} duration={1800} formatter={formatBTC} fromZero flashOnChange />
+              </dd>
+              <dd className="bar-track mt-4" aria-hidden>
+                <div className="bar-fill" style={{ width: `${barPct}%`, ['--d' as string]: '300ms' }} />
+              </dd>
+              <dd className="mono mt-3 text-sm text-accent">
+                {x.totalSupply > 0
+                  ? `≈ ${x.exposedBalancePercentage.toFixed(2)}% ${t('metrics.ofCirculating')}`
+                  : '—'}
+              </dd>
+            </>
+          )}
+        </dl>
+
+        <div className="mt-6 border-t border-rule pt-4 text-sm text-fg-muted">
+          {metricsState.initial ? (
+            <Skeleton className="h-3.5 w-52" />
+          ) : (
+            <>
+              {t('metrics.bitcoinBlock')}{' '}
+              <span className="mono text-fg">{x.lastBlockHeight > 0 ? x.lastBlockHeight.toLocaleString() : '—'}</span>
+              {x.scannedAt && (
+                <>
+                  {' · '}
+                  {t('metrics.scanned')} <span className="mono">{new Date(x.scannedAt).toLocaleTimeString()}</span>
+                </>
+              )}
+            </>
+          )}
         </div>
-        <div className="flex-1">
-          <MetricRow
-            icon={IconExposedBalance}
-            label={
-              <span className="inline-flex items-center gap-1">
-                {t('metrics.exposedBalance')}
-                <Tooltip content="Portion of total BTC supply held in exposed addresses, shown as a percentage and USD value.">
-                  <button
-                    type="button"
-                    className="inline-flex h-4 w-4 items-center justify-center text-gray-400 dark:border-zinc-600 dark:text-gray-500"
-                  >
-                    <IconInfo className="h-3 w-3" />
-                  </button>
-                </Tooltip>
-              </span>
-            }
-            value={`${formatBTC(exposedBalance)} BTC`}
-            subValue={totalSupply > 0 ? `${exposedBalancePercentage.toFixed(2)}% ${t('metrics.ofTotal')} · ${formatUSD(exposedBalance)}` : formatUSD(exposedBalance)}
-            hideDividerOnLarge
-          />
-          <MetricRow
-            icon={IconCube}
-            label="LAST BLOCK"
-            value={lastBlockHeight > 0 ? lastBlockHeight.toLocaleString() : '—'}
-            hideBorderOnLarge
-            hideBorderOnMobile
-            hideDividerOnLarge
-          />
-        </div>
-      </div>
+      </section>
     </div>
+  )
+}
+
+/** One cell of the overview grid; shows its own skeleton while its source loads. */
+const Metric = ({
+  label,
+  loading,
+  value,
+  sub,
+  refreshing,
+}: {
+  label: ReactNode
+  loading: boolean
+  value: ReactNode
+  sub?: ReactNode
+  refreshing?: boolean
+}) => (
+  <div className="relative flex min-h-[132px] flex-col justify-between gap-4 p-6">
+    {refreshing && <span className="loading-rule" aria-hidden />}
+    <dt className="label-caps flex items-center gap-1.5">{label}</dt>
+    {loading ? (
+      <dd>
+        <MetricSkeleton />
+      </dd>
+    ) : (
+      <dd>
+        <p className="mono text-2xl leading-tight tracking-tight text-fg [overflow-wrap:anywhere] md:text-3xl">{value}</p>
+        {sub && <p className="mono mt-2 text-sm text-fg-muted">{sub}</p>}
+      </dd>
+    )}
+  </div>
+)
+
+/** Overview grid of the dashboard's headline metrics. */
+export const MetricsCards = () => {
+  const { t } = useTranslation()
+  const x = useExposure()
+  const metricsState = useResourceState('metrics')
+  const supplyState = useResourceState('supply')
+  const priceState = useResourceState('price')
+  const balanceState = useResourceState('metrics', 'supply')
+
+  return (
+    <section aria-labelledby="overview-heading" className="panel overflow-hidden">
+      <h2 id="overview-heading" className="sr-only">
+        {t('metrics.overview')}
+      </h2>
+      <dl className="grid grid-cols-1 divide-y divide-rule sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3 [&>*]:border-rule sm:max-lg:[&>*:nth-child(-n+4)]:border-b sm:max-lg:[&>*:nth-child(odd)]:border-r lg:[&>*:nth-child(-n+3)]:border-b lg:[&>*:not(:nth-child(3n))]:border-r">
+        <Metric
+          label={t('metrics.btcPrice')}
+          loading={priceState.initial}
+          refreshing={priceState.refreshing}
+          value={
+            x.bitcoinPrice > 0 ? (
+              <AnimatedNumber value={x.bitcoinPrice} formatter={formatUSDPrice} fromZero flashOnChange duration={1500} />
+            ) : (
+              '—'
+            )
+          }
+        />
+        <Metric
+          label={t('metrics.totalSupply')}
+          loading={supplyState.initial}
+          refreshing={supplyState.refreshing}
+          value={
+            <>
+              <AnimatedNumber value={x.totalSupply} formatter={formatBTC} fromZero flashOnChange duration={1500} />
+              <span className="text-fg-muted"> BTC</span>
+            </>
+          }
+          sub={x.bitcoinPrice > 0 ? formatUSD(x.totalSupply, x.bitcoinPrice) : undefined}
+        />
+        <Metric
+          label={t('metrics.addressesIndexed')}
+          loading={metricsState.initial}
+          refreshing={metricsState.refreshing}
+          value={<AnimatedNumber value={x.totalAddressesIndexed} fromZero flashOnChange duration={1500} />}
+        />
+        <Metric
+          label={
+            <>
+              {t('metrics.exposedAddresses')}
+              <InfoTip content={t('metrics.exposedAddressesInfo')} />
+            </>
+          }
+          loading={metricsState.initial}
+          refreshing={metricsState.refreshing}
+          value={
+            <span className="text-danger">
+              <AnimatedNumber value={x.exposedAddresses} fromZero flashOnChange duration={1500} />
+            </span>
+          }
+          sub={x.totalAddressesIndexed > 0 ? `${x.exposurePercentage.toFixed(2)}% ${t('metrics.ofTotal')}` : undefined}
+        />
+        <Metric
+          label={t('metrics.lastBlock')}
+          loading={metricsState.initial}
+          refreshing={metricsState.refreshing}
+          value={
+            x.lastBlockHeight > 0 ? (
+              <AnimatedNumber value={x.lastBlockHeight} fromZero flashOnChange duration={1500} />
+            ) : (
+              '—'
+            )
+          }
+        />
+        <Metric
+          label={t('metrics.exposedBalance')}
+          loading={balanceState.initial}
+          refreshing={balanceState.refreshing}
+          value={
+            <>
+              <AnimatedNumber value={x.exposedBalance} formatter={formatBTC} fromZero flashOnChange duration={1500} />
+              <span className="text-fg-muted"> BTC</span>
+            </>
+          }
+          sub={
+            x.totalSupply > 0
+              ? `${x.exposedBalancePercentage.toFixed(2)}% ${t('metrics.ofTotal')} · ${formatUSD(x.exposedBalance, x.bitcoinPrice)}`
+              : formatUSD(x.exposedBalance, x.bitcoinPrice)
+          }
+        />
+      </dl>
+    </section>
   )
 }

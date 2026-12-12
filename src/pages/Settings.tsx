@@ -29,105 +29,88 @@ export const Settings = () => {
     resetApiBaseUrl()
   }
 
-  return (
-    <main className="max-w-7xl mx-auto px-6 py-8">
-      <section className="pb-4 mb-4 border-b border-gray-200 dark:border-zinc-800">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">{t('settings.title')}</h1>
-      </section>
-      <div className="bg-white dark:bg-zinc-900 rounded-lg border border-gray-200 dark:border-zinc-800 shadow-sm p-8">
-        <div className="space-y-8">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">{t('settings.dashboardPreferences')}</h2>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('settings.autoRefreshData')}</label>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">{t('settings.autoRefreshDataDesc')}</p>
-                </div>
-                <input type="checkbox" className="h-4 w-4 text-blue-600 rounded" defaultChecked />
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('settings.showRiskIndicators')}</label>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">{t('settings.showRiskIndicatorsDesc')}</p>
-                </div>
-                <input type="checkbox" className="h-4 w-4 text-blue-600 rounded" defaultChecked />
-              </div>
+  const rowClass = 'flex flex-col gap-3 border-b border-rule py-5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6'
 
-              <div className="flex items-center justify-between">
-                <div>
-                  <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{t('settings.language')}</label>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">{t('settings.selectLanguage')}</p>
-                </div>
-                <LanguageSwitcher />
-              </div>
-            </div>
-          </div>
-          
+  return (
+    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-16">
+      <header>
+        <p className="rise rise-0 label-caps">QBTC · Risk Dashboard</p>
+        <h1 className="heading-gradient mt-4 max-w-fit font-display text-4xl leading-[1.05] tracking-tight md:text-5xl lg:text-6xl">
+          {t('settings.title')}
+        </h1>
+      </header>
+
+      <div className="rise rise-3 mt-12 space-y-8">
+        <section className="panel p-6 md:p-8">
+          <h2 className="font-display text-2xl leading-tight text-fg">{t('settings.dashboardPreferences')}</h2>
+          <hr className="section-rule mt-4" />
           <div>
-            <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">{t('settings.apiConfiguration')}</h2>
-            <div className="space-y-6">
+            <div className={rowClass}>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t('settings.apiBaseUrl')}
-                  <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">{t('settings.apiBaseUrlDesc')}</span>
-                </label>
-                <div className="flex gap-2">
-                  <input 
-                    type="text" 
-                    value={localApiUrl}
-                    onChange={(e) => setLocalApiUrl(e.target.value)}
-                    placeholder="https://api.example.com/"
-                    className="flex-1 px-3 py-2 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                  <button
-                    onClick={handleResetApi}
-                    className="px-4 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 border border-gray-300 dark:border-zinc-700 rounded-md hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors"
-                  >
-                    {t('common.reset')}
-                  </button>
-                </div>
-                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                  {t('settings.current')} <span className="font-mono">{apiBaseUrl}</span>
-                </p>
+                <label htmlFor="pref-auto-refresh" className="text-sm font-medium text-fg">{t('settings.autoRefreshData')}</label>
+                <p className="mt-1 text-sm text-fg-muted">{t('settings.autoRefreshDataDesc')}</p>
               </div>
+              <input id="pref-auto-refresh" type="checkbox" className="h-4 w-4 shrink-0 accent-[#FFA533]" defaultChecked />
+            </div>
+
+            <div className={rowClass}>
+              <div>
+                <label htmlFor="pref-risk-indicators" className="text-sm font-medium text-fg">{t('settings.showRiskIndicators')}</label>
+                <p className="mt-1 text-sm text-fg-muted">{t('settings.showRiskIndicatorsDesc')}</p>
+              </div>
+              <input id="pref-risk-indicators" type="checkbox" className="h-4 w-4 shrink-0 accent-[#FFA533]" defaultChecked />
+            </div>
+
+            <div className={rowClass}>
+              <div>
+                <p className="text-sm font-medium text-fg">{t('settings.language')}</p>
+                <p className="mt-1 text-sm text-fg-muted">{t('settings.selectLanguage')}</p>
+              </div>
+              <LanguageSwitcher />
             </div>
           </div>
-          
-          {/* <div>
-            <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-4">Display Settings</h2>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Items per page</label>
-                <select className="w-full px-3 py-2 border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-                  <option value="10">10</option>
-                  <option value="25" selected>25</option>
-                  <option value="50">50</option>
-                  <option value="100">100</option>
-                </select>
-              </div>
+        </section>
+
+        <section className="panel p-6 md:p-8">
+          <h2 className="font-display text-2xl leading-tight text-fg">{t('settings.apiConfiguration')}</h2>
+          <hr className="section-rule mt-4" />
+          <div className="mt-6">
+            <label htmlFor="api-base-url" className="label-caps block">
+              {t('settings.apiBaseUrl')}
+              <span className="ml-2 normal-case tracking-normal text-fg-faint">{t('settings.apiBaseUrlDesc')}</span>
+            </label>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <input
+                id="api-base-url"
+                type="text"
+                value={localApiUrl}
+                onChange={(e) => setLocalApiUrl(e.target.value)}
+                placeholder="https://api.example.com/"
+                className="w-full border border-rule bg-page px-3 py-2.5 font-tech text-sm text-fg outline-none transition-colors duration-[260ms] ease-out placeholder:text-fg-faint focus:border-fg"
+              />
+              <button type="button" onClick={handleResetApi} className="btn btn-ghost btn-sm shrink-0">
+                {t('common.reset')}
+              </button>
             </div>
-          </div> */}
-          
-          <div className="pt-4 border-t border-gray-200 dark:border-zinc-800">
-            <button 
+            <p className="mt-3 text-xs text-fg-muted">
+              {t('settings.current')} <span className="font-tech text-fg">{apiBaseUrl}</span>
+            </p>
+          </div>
+
+          <div className="mt-8 flex items-center gap-4 border-t border-rule pt-6">
+            <button
+              type="button"
               onClick={handleSave}
               disabled={saveStatus === 'saving' || !hasChanges}
-              className={`px-6 py-2 rounded-md transition-colors ${
-                saveStatus === 'saving'
-                  ? 'bg-gray-400 dark:bg-gray-500 text-white cursor-not-allowed'
-                  : saveStatus === 'saved'
-                  ? 'bg-green-600 dark:bg-green-500 text-white'
-                  : !hasChanges
-                  ? 'bg-gray-400 dark:bg-gray-500 text-white cursor-not-allowed'
-                  : 'bg-blue-600 dark:bg-blue-500 text-white hover:bg-blue-700 dark:hover:bg-blue-600'
-              }`}
+              className="btn btn-primary"
             >
-              {saveStatus === 'saving' ? t('common.saving') : saveStatus === 'saved' ? t('common.saved') : t('settings.saveSettings')}
+              {saveStatus === 'saving' ? t('common.saving') : t('settings.saveSettings')}
             </button>
+            {saveStatus === 'saved' && (
+              <span className="label-caps text-success" role="status">{t('common.saved')}</span>
+            )}
           </div>
-        </div>
+        </section>
       </div>
     </main>
   )

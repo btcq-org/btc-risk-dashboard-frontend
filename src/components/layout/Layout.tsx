@@ -10,6 +10,7 @@ const SITE_NAME = 'QBTC Risk Dashboard'
 
 export const Layout = () => {
   const fetchBitcoinPrice = useDashboardStore((s) => s.fetchBitcoinPrice)
+  const fetchMetrics = useDashboardStore((s) => s.fetchMetrics)
   const { pathname } = useLocation()
   const matches = useMatches()
   const { t, i18n } = useTranslation()
@@ -18,10 +19,12 @@ export const Layout = () => {
     .filter(Boolean)
     .pop()
 
-  // Load BTC price on first load so Header and Metrics show it regardless of initial route
+  // Load BTC price and chain height on first load so the Header shows them on every route
+  // (the store skips a request that is already in flight).
   useEffect(() => {
     fetchBitcoinPrice()
-  }, [fetchBitcoinPrice])
+    fetchMetrics()
+  }, [fetchBitcoinPrice, fetchMetrics])
 
   // index.html ships a canonical for the home page (for crawlers that don't run JS).
   // Point it at the current route, always on the main domain, so pages served from
@@ -36,15 +39,25 @@ export const Layout = () => {
     document.title = titleKey ? `${t(titleKey)} · ${SITE_NAME}` : SITE_NAME
   }, [titleKey, t, i18n.language])
 
+  // New route, new page: start at the top.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   return (
-    <div className="min-h-screen">
-      <div className="bg-[#F4F6F9] dark:bg-zinc-950 min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1">
-          <Outlet />
-        </main>
-        <Footer />
+    <div className="flex min-h-screen flex-col bg-page text-fg">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-black"
+      >
+        Skip to content
+      </a>
+      <Header />
+      {/* Clears the fixed nav pill */}
+      <div id="main" className="flex-1 pt-20 md:pt-24">
+        <Outlet />
       </div>
+      <Footer />
     </div>
   )
 }

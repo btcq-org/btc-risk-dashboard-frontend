@@ -30,19 +30,21 @@ export const LanguageSwitcher = () => {
       }}
       disallowEmptySelection
       size="sm"
-      variant="flat"
+      variant="bordered"
       classNames={{
-        trigger: "min-w-[160px] bg-gray-100 dark:bg-zinc-800 hover:bg-gray-200 dark:hover:bg-zinc-700",
-        value: "text-xs font-medium text-gray-900 dark:text-gray-100",
-        popoverContent: "bg-white dark:bg-zinc-900 z-[2000]",
-        listbox: "bg-white dark:bg-zinc-900",
-        base: "text-gray-900 dark:text-gray-100"
+        base: "w-[124px]",
+        trigger:
+          "min-h-9 h-9 rounded-full border border-rule bg-transparent shadow-none transition-colors duration-300 ease-out data-[hover=true]:bg-sunk data-[open=true]:bg-sunk data-[focus=true]:border-fg-faint",
+        value: "text-fg",
+        selectorIcon: "text-fg-muted",
+        popoverContent: "z-[2000] rounded-xl border border-rule bg-panel p-1 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.6)]",
+        listbox: "p-0",
       }}
       aria-label={t('settings.selectLanguage')}
       renderValue={() => (
         <div className="flex items-center gap-2">
-          <Flag code={currentLanguage.countryCode} className="w-5 h-4 rounded" />
-          <span className="text-xs font-semibold text-gray-700 dark:text-gray-200">
+          <Flag code={currentLanguage.countryCode} className="h-3 w-4 rounded-[2px] object-cover" />
+          <span className="font-mono text-xs text-fg">
             {currentLanguage.name}
           </span>
         </div>
@@ -53,12 +55,13 @@ export const LanguageSwitcher = () => {
           key={lang.code} 
           textValue={lang.name}
           classNames={{
-            base: "text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-zinc-800 data-[selected=true]:bg-gray-100 dark:data-[selected=true]:bg-zinc-800"
+            base: "rounded-lg text-fg data-[hover=true]:bg-sunk data-[hover=true]:text-fg data-[selectable=true]:focus:bg-sunk data-[selected=true]:bg-sunk",
+            title: "font-mono text-xs"
           }}
         >
           <div className="flex items-center gap-2">
-            <Flag code={lang.countryCode} className="w-5 h-4 rounded" />
-            <span>{lang.name}</span>
+            <Flag code={lang.countryCode} className="h-3 w-4 rounded-[2px] object-cover" />
+            <span className="font-mono text-xs">{lang.name}</span>
           </div>
         </SelectItem>
       ))}

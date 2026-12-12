@@ -13,7 +13,12 @@
     "unknown": "Unknown",
     "na": "N/A",
     "no": "No",
-    "yes": "Yes"
+    "yes": "Yes",
+    "loadFailed": "Could not load",
+    "loadFailedDesc": "The indexer did not respond. Your other sections are unaffected.",
+    "retry": "Retry",
+    "live": "Live",
+    "updating": "Updating"
   },
   "navigation": {
     "dashboardRisk": "Dashboard Risk",
@@ -38,7 +43,9 @@
     "noResultsFor": "No results found for",
     "result": "result",
     "results_plural": "results",
-    "foundFor": "found for"
+    "foundFor": "found for",
+    "button": "Search",
+    "eyebrow": "Lookup"
   },
   "metrics": {
     "addressesIndexed": "Addresses Indexed",
@@ -53,7 +60,16 @@
     "reused": "reused",
     "exposurePercentage": "Exposure",
     "reusePercentage": "Reuse",
-    "ofTotal": "of total"
+    "ofTotal": "of total",
+    "atRisk": "Bitcoin at quantum risk",
+    "ofCirculating": "of circulating supply",
+    "btcPrice": "BTC price",
+    "lastBlock": "Last block",
+    "bitcoinBlock": "Bitcoin block",
+    "scanned": "scanned",
+    "overview": "Network overview",
+    "exposedAddressesInfo": "Addresses that are considered exposed due to risky script types or address reuse.",
+    "exposedBalanceInfo": "Portion of total BTC supply held in exposed addresses, shown as a percentage and USD value."
   },
   "charts": {
     "distributionByCount": "Distribution by Count",
@@ -67,7 +83,8 @@
     "addressReuse": "Address Reuse",
     "notExposed": "Not Exposed",
     "exposedBadType": "Exposed (Bad Script Type)",
-    "exposedReuse": "Exposed (Reuse)"
+    "exposedReuse": "Exposed (Reuse)",
+    "eyebrow": "Exposure by script type"
   },
   "searchResults": {
     "addressStatus": "Address Status",
@@ -121,13 +138,17 @@
     "exposedBalance": "Exposed Balance",
     "safeCount": "Safe Count",
     "safeBalance": "Safe Balance",
-    "percentage": "Percentage"
+    "percentage": "Percentage",
+    "utxoTypes": "UTXO Types Distribution",
+    "utxoTypesEyebrow": "Breakdown"
   },
   "latest": {
     "latestAddresses": "Latest Addresses",
     "latestUtxos": "Latest UTXOs",
     "latestBlocks": "Latest Blocks",
-    "viewAll": "View All →"
+    "viewAll": "View All →",
+    "eyebrow": "Live feed",
+    "refresh": "Refresh list"
   },
   "settings": {
     "title": "Settings",
@@ -164,5 +185,10 @@
     "title": "Page not found",
     "description": "The page you're looking for doesn't exist or has moved.",
     "backHome": "Back to the dashboard"
+  },
+  "hero": {
+    "eyebrow": "Live index · Bitcoin quantum exposure",
+    "title": "How much Bitcoin is exposed to a quantum attack?",
+    "subtitle": "Every address that has revealed its public key, through address reuse or a high-risk script type, indexed from the chain and updated every block."
   }
 }

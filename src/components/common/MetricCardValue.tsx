@@ -59,12 +59,12 @@ export const MetricCardValue = ({
   }, [value, duration])
 
   const arrowColor = direction === 'down' 
-    ? 'text-red-600 dark:text-red-400' 
+    ? 'text-danger' 
     : colorClasses.highlight
 
   return (
     <div className="flex items-center space-x-2">
-      <p className={`text-3xl font-bold transition-colors duration-300 ${isHighlighted ? colorClasses.highlight : colorClasses.default}`}>
+      <p className={`font-tech text-3xl transition-colors duration-[260ms] ease-out ${isHighlighted ? colorClasses.highlight : colorClasses.default}`}>
         <AnimatedNumber value={value} duration={duration} />
       </p>
       {showArrow && direction && (

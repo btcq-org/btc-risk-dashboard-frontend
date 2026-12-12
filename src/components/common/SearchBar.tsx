@@ -1,20 +1,22 @@
 import { useState } from 'react'
-import { Input, Button, Spinner } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../services/api'
 import type { SearchResponse } from '../../types/dashboard'
 
 interface SearchBarProps {
   onSearch?: (query: string, results: SearchResponse) => void
+  /** Fires when a search request starts, so results can show their own loading state. */
+  onSearchStart?: (query: string) => void
   placeholder?: string
   /** When true, reduces top margin for use in hero section */
   inHero?: boolean
 }
 
-export const SearchBar = ({ 
-  onSearch, 
+export const SearchBar = ({
+  onSearch,
+  onSearchStart,
   placeholder,
-  inHero = false 
+  inHero = false
 }: SearchBarProps) => {
   const { t } = useTranslation()
   const defaultPlaceholder = placeholder || t('dashboard.searchPlaceholder')
@@ -23,15 +25,17 @@ export const SearchBar = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!query.trim()) return
+    const trimmed = query.trim()
+    if (!trimmed || isLoading) return
 
     setIsLoading(true)
+    onSearchStart?.(trimmed)
     try {
-      const results = await api.searchAddress(query.trim())
-      onSearch?.(query.trim(), results)
+      const results = await api.searchAddress(trimmed)
+      onSearch?.(trimmed, results)
     } catch (error) {
       console.error('Search failed:', error)
-      onSearch?.(query.trim(), { results: [] })
+      onSearch?.(trimmed, { results: [] })
     } finally {
       setIsLoading(false)
     }
@@ -39,57 +43,53 @@ export const SearchBar = ({
 
   return (
     <div className={`w-full ${inHero ? 'mt-0' : 'mt-8'}`}>
-      <form onSubmit={handleSubmit}>
-        <div className="flex items-center gap-2 px-1.5 pt-1 pb-1 bg-gray-50 dark:bg-zinc-900 border border-[#E9ECF0] dark:border-zinc-700 rounded-lg shadow-[0_4px_14.2px_0_#3C465424]">
-          <Input
+      <form onSubmit={handleSubmit} role="search">
+        <label htmlFor="qbtc-search" className="label-caps">
+          {t('search.eyebrow')}
+        </label>
+        <div className="group relative mt-3 flex items-stretch rounded-xl border border-rule bg-panel transition-[border-color,box-shadow] duration-300 ease-out hover:border-fg-faint focus-within:border-[#FFA533]/60 focus-within:shadow-[0_0_0_4px_rgba(255,165,51,0.12)]">
+          <svg
+            className="pointer-events-none ml-4 h-4 w-4 shrink-0 self-center text-fg-faint"
+            viewBox="0 0 20 20"
+            fill="none"
+            aria-hidden
+          >
+            <path d="M17.5 17.5L13.88 13.88" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+            <path
+              d="M9.17 15.83a6.67 6.67 0 1 0 0-13.33 6.67 6.67 0 0 0 0 13.33Z"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
+          </svg>
+          <input
+            id="qbtc-search"
             type="text"
+            inputMode="search"
+            autoComplete="off"
+            spellCheck={false}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={defaultPlaceholder}
-            variant="flat"
-            radius="lg"
-            size="md"
-            classNames={{
-              input: "!text-triany-400 dark:!text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 font-normal text-sm md:text-base",
-              inputWrapper: "border-0 shadow-none bg-transparent h-10 min-h-10 md:h-9 min-h-9 py-0 hover:!bg-transparent dark:hover:!bg-transparent data-[hover=true]:!bg-transparent focus-within:!bg-transparent dark:focus-within:!bg-transparent",
-              base: "flex-1 min-w-0 mb-0"
-            }}
+            className="min-w-0 flex-1 bg-transparent px-3 py-3.5 font-tech text-sm text-fg outline-none placeholder:font-sans placeholder:text-fg-muted focus-visible:outline-none md:text-[0.9375rem]"
           />
-          <Button
-            isIconOnly
+          <button
             type="submit"
-            isDisabled={isLoading || !query.trim()}
-            radius="sm"
-            className="w-10 h-10 min-h-10 md:w-9 md:h-9 md:min-h-9 shrink-0 !p-0 bg-transparent hover:bg-transparent data-[hover=true]:bg-transparent"
+            disabled={isLoading || !query.trim()}
+            className="btn btn-primary m-1.5 shrink-0 px-4 py-0 sm:px-5"
+            aria-label={t('search.button')}
           >
             {isLoading ? (
-              <Spinner size="sm" color="white" />
+              <span className="flex items-center gap-2">
+                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+                <span className="hidden sm:inline">{t('common.searching')}</span>
+              </span>
             ) : (
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden
-              >
-                <path
-                  d="M17.5005 17.5L13.8838 13.8833"
-                  stroke="#7B8593"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M9.16667 15.8333C12.8486 15.8333 15.8333 12.8486 15.8333 9.16667C15.8333 5.48477 12.8486 2.5 9.16667 2.5C5.48477 2.5 2.5 5.48477 2.5 9.16667C2.5 12.8486 5.48477 15.8333 9.16667 15.8333Z"
-                  stroke="#7B8593"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <>
+                <span className="hidden sm:inline">{t('search.button')}</span>
+                <svg aria-hidden className="h-[18px] w-[18px]" viewBox="0 0 256 256" fill="currentColor"><path d="m224.49 136.49-72 72a12 12 0 0 1-17-17L187 140H40a12 12 0 0 1 0-24h147l-51.49-51.52a12 12 0 0 1 17-17l72 72a12 12 0 0 1-.02 17.01Z" /></svg>
+              </>
             )}
-          </Button>
+          </button>
         </div>
       </form>
     </div>

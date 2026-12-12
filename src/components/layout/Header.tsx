@@ -1,182 +1,171 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Button } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
-import { useDashboardStore } from '../../stores/dashboardStore'
+import { useDashboardStore, useResourceState } from '../../stores/dashboardStore'
 import { ThemeToggle } from '../common/ThemeToggle'
 import { LanguageSwitcher } from '../common/LanguageSwitcher'
 import { AnimatedNumber } from '../common/AnimatedNumber'
-import qbctLogoLight from '../../assets/QBTC Logo Light.svg'
-import qbctLogoDark from '../../assets/QBTC Logo Dark.svg'
+import { Skeleton } from '../common/LoadingSkeleton'
+import { CoinWordmark } from '../brand/CoinWordmark'
 
-export const Header = () => {
-  const { metrics, bitcoinPrice } = useDashboardStore()
+const NAV_ITEMS = [
+  { to: '/', key: 'navigation.dashboardRisk', match: ['/', '/dashboard'] },
+  { to: '/about', key: 'navigation.about', match: ['/about'] },
+  { to: '/settings', key: 'navigation.settings', match: ['/settings'] },
+] as const
+
+const DOCS_URL = 'https://docs.qbtc.net'
+
+const ArrowUpRight = ({ size = 16 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden>
+    <path d="M204 64v104a12 12 0 0 1-24 0V93L72.49 200.49a12 12 0 0 1-17-17L163 76H88a12 12 0 0 1 0-24h104a12 12 0 0 1 12 12Z" />
+  </svg>
+)
+
+/** Chain height + BTC price, mono, as a chip. */
+const LiveStats = () => {
   const { t } = useTranslation()
-  const location = useLocation()
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-
-  const isActive = (path: string) => {
-    return location.pathname === path
-  }
-
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen)
-  }
+  const height = useDashboardStore((s) => s.metrics.currentBitcoinHeight)
+  const bitcoinPrice = useDashboardStore((s) => s.bitcoinPrice)
+  const heightState = useResourceState('metrics')
+  const priceState = useResourceState('price')
 
   return (
-    <header className="bg-white dark:bg-zinc-950 border-b border-gray-200 dark:border-zinc-800">
-      {/* Top row: Bitcoin Height and Theme Toggle */}
-      <div className="bg-gray-50 dark:bg-zinc-900 border-b border-gray-200 dark:border-zinc-800 px-4 sm:px-6 py-2">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <div className="hidden sm:flex items-center space-x-3 sm:space-x-6 flex-wrap gap-2">
-            <div className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                <span className="text-gray-500 dark:text-gray-500 font-medium">{t('header.btcHeight')}</span>{' '}
-                {metrics.currentBitcoinHeight ? (
-                  <AnimatedNumber value={metrics.currentBitcoinHeight} />
-                ) : (
-                  t('common.loading')
-                )}
-              </span>
-            </div>
-            {bitcoinPrice > 0 && (
-              <div className="flex items-center space-x-2">
-                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                <span className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">
-                  <span className="text-gray-500 dark:text-gray-500 font-medium">{t('header.btcPrice')}</span>{' '}
-                  <span className="font-semibold">${bitcoinPrice.toLocaleString()}</span>
-                </span>
-              </div>
-            )}
-          </div>
-          
-          <div className="flex items-center space-x-4">
+    <span className="chip whitespace-nowrap" title={`${t('header.btcHeight')} / ${t('header.btcPrice')}`}>
+      <span className="live-dot animate-pulse-dot" aria-hidden />
+      <span className="sr-only">{t('header.btcHeight')}</span>
+      {heightState.initial ? (
+        <Skeleton className="inline-block h-2.5 w-12 rounded-full" />
+      ) : (
+        <AnimatedNumber
+          value={height}
+          formatter={(v) => (v > 0 ? `#${v.toLocaleString()}` : '—')}
+          className="text-fg"
+          flashOnChange
+        />
+      )}
+      <span aria-hidden>·</span>
+      <span className="sr-only">{t('header.btcPrice')}</span>
+      {priceState.initial ? (
+        <Skeleton className="inline-block h-2.5 w-14 rounded-full" />
+      ) : (
+        <span className="tnum text-fg">
+          {bitcoinPrice > 0 ? `$${Math.round(bitcoinPrice).toLocaleString()}` : '—'}
+        </span>
+      )}
+    </span>
+  )
+}
+
+export const Header = () => {
+  const { t } = useTranslation()
+  const location = useLocation()
+  const [open, setOpen] = useState(false)
+
+  const isActive = (paths: readonly string[]) => paths.includes(location.pathname)
+
+  // Close on navigation; lock page scroll while the overlay is open; Esc closes.
+  useEffect(() => {
+    setOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('nav-locked', open)
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const mq = window.matchMedia('(min-width: 768px)')
+    const onWide = () => setOpen(false)
+    window.addEventListener('keydown', onKey)
+    mq.addEventListener('change', onWide)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      mq.removeEventListener('change', onWide)
+      document.documentElement.classList.remove('nav-locked')
+    }
+  }, [open])
+
+  return (
+    <header id="site-nav" className={`fixed inset-x-0 top-0 z-50 px-4 ${open ? 'nav-open' : ''}`}>
+      {/* Floating pill */}
+      <div className="mx-auto mt-4 flex w-max max-w-full items-center gap-4 rounded-full border border-rule bg-page/60 py-2 pl-4 pr-2 backdrop-blur-3xl md:mt-6 md:gap-6">
+        <Link to="/" aria-label="QBTC home" className="shrink-0">
+          <CoinWordmark className="h-8 w-auto" />
+        </Link>
+
+        <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="nav-link whitespace-nowrap"
+              aria-current={isActive(item.match) ? 'page' : undefined}
+            >
+              {t(item.key)}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden lg:block">
+          <LiveStats />
+        </div>
+
+        <div className="flex items-center gap-1">
+          <div className="hidden md:block">
             <LanguageSwitcher />
-            <ThemeToggle />
           </div>
-        </div>
-      </div>
-      
-      {/* Bottom row: Logo and Navigation Menu */}
-      <div className="bg-gray-50 dark:bg-zinc-900 px-4 sm:px-6 py-4 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.07),0_2px_4px_-2px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2),0_2px_4px_-2px_rgba(0,0,0,0.15)]">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <Link
-            to="/"
-            className="flex items-center space-x-2 sm:space-x-3 text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-          >
-            <span className="inline-flex items-center">
-              {/* Light theme: use dark logo */}
-              <img
-                src={qbctLogoDark}
-                alt="QBTC"
-                className="h-7 sm:h-8 w-auto block dark:hidden"
-              />
-              {/* Dark theme: use light logo */}
-              <img
-                src={qbctLogoLight}
-                alt="QBTC"
-                className="h-7 sm:h-8 w-auto hidden dark:block"
-              />
-            </span>
-            <span className="hidden sm:inline">{t('navigation.qbtcExplorer')}</span>
-          </Link>
-          
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-8">
-            <Link 
-              to="/" 
-              className={`text-sm font-medium transition-colors ${
-                isActive('/') || isActive('/dashboard') 
-                  ? 'text-blue-600 dark:text-blue-400' 
-                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
-              }`}
-            >
-              {t('navigation.dashboardRisk')}
-            </Link>
-            <Link 
-              to="/about" 
-              className={`text-sm font-medium transition-colors ${
-                isActive('/about') 
-                  ? 'text-blue-600 dark:text-blue-400' 
-                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
-              }`}
-            >
-              {t('navigation.about')}
-            </Link>
-            <Link 
-              to="/settings" 
-              className={`text-sm font-medium transition-colors ${
-                isActive('/settings') 
-                  ? 'text-blue-600 dark:text-blue-400' 
-                  : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
-              }`}
-            >
-              {t('navigation.settings')}
-            </Link>
-          </nav>
-
-          {/* Mobile Menu Button */}
-          <Button
-            isIconOnly
-            variant="light"
-            className="md:hidden"
-            onPress={toggleMobileMenu}
+          <ThemeToggle />
+          <a href={DOCS_URL} className="btn btn-primary btn-sm hidden rounded-full md:inline-flex">
+            Docs <ArrowUpRight />
+          </a>
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="nav-overlay"
             aria-label={t('navigation.toggleMenu')}
+            className="burger relative flex h-10 w-10 items-center justify-center rounded-full border border-rule md:hidden"
           >
-            {isMobileMenuOpen ? (
-              <svg className="w-6 h-6 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            ) : (
-              <svg className="w-6 h-6 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            )}
-          </Button>
+            <span className="absolute inset-y-0 left-3 my-auto h-0.5 w-4 rounded-full bg-fg" />
+            <span className="absolute inset-y-0 left-3 my-auto h-0.5 w-4 rounded-full bg-fg" />
+            <span className="absolute inset-y-0 left-3 my-auto h-0.5 w-4 rounded-full bg-fg" />
+          </button>
         </div>
-
-        {/* Mobile Navigation Menu */}
-        {isMobileMenuOpen && (
-          <nav className="md:hidden mt-4 pb-4 border-t border-gray-200 dark:border-zinc-800 pt-4">
-            <div className="flex flex-col space-y-4">
-              <Link 
-                to="/" 
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={`text-base font-medium transition-colors py-2 ${
-                  isActive('/') || isActive('/dashboard') 
-                    ? 'text-blue-600 dark:text-blue-400' 
-                    : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
-                }`}
-              >
-                {t('navigation.dashboardRisk')}
-              </Link>
-              <Link 
-                to="/about" 
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={`text-base font-medium transition-colors py-2 ${
-                  isActive('/about') 
-                    ? 'text-blue-600 dark:text-blue-400' 
-                    : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
-                }`}
-              >
-                {t('navigation.about')}
-              </Link>
-              <Link 
-                to="/settings" 
-                onClick={() => setIsMobileMenuOpen(false)}
-                className={`text-base font-medium transition-colors py-2 ${
-                  isActive('/settings') 
-                    ? 'text-blue-600 dark:text-blue-400' 
-                    : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'
-                }`}
-              >
-                {t('navigation.settings')}
-              </Link>
-            </div>
-          </nav>
-        )}
       </div>
+
+      {/* Mobile overlay */}
+      <nav
+        id="nav-overlay"
+        aria-label="Menu"
+        className="nav-overlay fixed inset-0 -z-10 bg-page/80 backdrop-blur-3xl md:hidden"
+      >
+        <ul className="flex min-h-full flex-col justify-center gap-5 px-8 pb-10 pt-28">
+          {NAV_ITEMS.map((item) => (
+            <li key={item.to} className="nav-item">
+              <Link
+                to={item.to}
+                tabIndex={open ? undefined : -1}
+                aria-current={isActive(item.match) ? 'page' : undefined}
+                className="flex items-center gap-3 text-3xl font-semibold text-fg-muted aria-[current=page]:text-fg"
+              >
+                {t(item.key)}
+                {isActive(item.match) && <span className="live-dot" aria-hidden />}
+              </Link>
+            </li>
+          ))}
+          <li className="nav-item">
+            <LiveStats />
+          </li>
+          <li className="nav-item flex items-center justify-between gap-4">
+            <span className="label-caps">{t('settings.language')}</span>
+            <LanguageSwitcher />
+          </li>
+          <li className="nav-item">
+            <a href={DOCS_URL} tabIndex={open ? undefined : -1} className="btn btn-primary">
+              Read the documentation <ArrowUpRight />
+            </a>
+          </li>
+        </ul>
+      </nav>
     </header>
   )
 }

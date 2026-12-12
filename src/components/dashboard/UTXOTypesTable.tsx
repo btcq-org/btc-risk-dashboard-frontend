@@ -1,10 +1,13 @@
 import { Table, TableHeader, TableColumn, TableBody, TableRow, TableCell, Chip } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
-import { useDashboardStore } from '../../stores/dashboardStore'
+import { useDashboardStore, useResourceState } from '../../stores/dashboardStore'
+import { Panel } from '../common/Panel'
+import { TableSkeleton } from '../common/LoadingSkeleton'
+import { dataTableClassNames, chipClassNames, numCell, subCell, type ChipTone } from '../common/tableStyles'
 
 type ExposureCategory = 'bad_type' | 'reuse' | 'none'
 
-const EXPOSURE_COLORS: Record<ExposureCategory, 'danger' | 'warning' | 'success'> = {
+const EXPOSURE_COLORS: Record<ExposureCategory, ChipTone> = {
   bad_type: 'danger',
   reuse: 'warning',
   none: 'success'
@@ -12,7 +15,10 @@ const EXPOSURE_COLORS: Record<ExposureCategory, 'danger' | 'warning' | 'success'
 
 export const UTXOTypesTable = () => {
   const { t } = useTranslation()
-  const { metrics, bitcoinPrice } = useDashboardStore()
+  const metrics = useDashboardStore((s) => s.metrics)
+  const bitcoinPrice = useDashboardStore((s) => s.bitcoinPrice)
+  const fetchMetrics = useDashboardStore((s) => s.fetchMetrics)
+  const { initial, refreshing, failed } = useResourceState('metrics')
   const scriptTypeStats = metrics.scriptTypeExposureStats || []
   const excludedTypes = new Set(['unknown', 'op_return', 'nonstandard', 'bech32'])
   const filteredStats = scriptTypeStats.filter(
@@ -23,6 +29,16 @@ export const UTXOTypesTable = () => {
     bad_type: t('charts.exposedBadType'),
     reuse: t('charts.exposedReuse'),
     none: t('charts.notExposed')
+  }
+
+  const header = { eyebrow: t('tables.utxoTypesEyebrow'), title: t('tables.utxoTypes') }
+
+  if (initial || failed) {
+    return (
+      <Panel {...header} failed={failed} onRetry={fetchMetrics}>
+        <TableSkeleton bare rows={5} columns={7} />
+      </Panel>
+    )
   }
 
   if (filteredStats.length === 0) {
@@ -74,24 +90,12 @@ export const UTXOTypesTable = () => {
   }
 
   return (
-    <div className="mt-6">
-      <div className="bg-white dark:bg-zinc-900 rounded-lg border-[0.37px] border-[#E9ECF0] dark:border-zinc-800 shadow-[0px_1.47px_5.21px_0px_#3C465424] overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-zinc-800">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-            UTXO Types Distribution
-          </h2>
-        </div>
-        <div className="overflow-x-auto px-4">
+    <Panel {...header} refreshing={refreshing}>
+        <div className="overflow-x-auto px-4 pb-2 sm:px-6">
           <Table
             aria-label="UTXO types table"
             removeWrapper
-            classNames={{
-              wrapper: 'bg-white dark:bg-zinc-900 min-w-full',
-              th: 'bg-white dark:bg-zinc-900 text-xs font-medium text-gray-400 dark:text-gray-300 whitespace-nowrap',
-              tr: 'border-b border-gray-200 dark:border-zinc-800 hover:bg-gray-50 dark:hover:bg-zinc-800/50 last:border-b-0',
-              td: 'bg-white dark:bg-zinc-900 whitespace-nowrap',
-              thead: '[&>tr]:first:rounded-b-none [&>tr>th]:first:rounded-bl-none [&>tr>th]:last:rounded-br-none'
-            }}
+            classNames={dataTableClassNames}
           >
             <TableHeader>
               <TableColumn>{t('tables.scriptType')}</TableColumn>
@@ -115,47 +119,47 @@ export const UTXOTypesTable = () => {
                 return (
                   <TableRow key={stat.scriptType}>
                     <TableCell>
-                      <span className="text-sm font-mono font-bold text-gray-700 dark:text-gray-100">
+                      <span className="font-tech text-sm font-medium text-fg">
                         {stat.scriptType}
                       </span>
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-col">
-                        <span className="text-sm text-gray-700 dark:text-gray-100">
+                        <span className={numCell}>
                           {formatCount(stat.totalCount)}
                         </span>
-                        <span className="text-xs text-gray-400 dark:text-gray-400">
+                        <span className={subCell}>
                           {scriptTypeShare === 'N/A' ? '0.00' : scriptTypeShare}% of all addresses
                         </span>
                       </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-red-600 dark:text-red-400">
+                        <span className={`${numCell} !text-danger`}>
                           {formatCount(stat.exposedCount)}
                         </span>
-                        <span className="text-xs text-gray-400 dark:text-gray-400">
+                        <span className={subCell}>
                           {exposedShareOfType === 'N/A' ? '0.00' : exposedShareOfType}% of this type
                         </span>
                       </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span className={`${numCell} !text-success`}>
                           {formatCount(stat.safeCount)}
                         </span>
-                        <span className="text-xs text-gray-400 dark:text-gray-400">
+                        <span className={subCell}>
                           {safeShareOfType === 'N/A' ? '0.00' : safeShareOfType}% of this type
                         </span>
                       </div>
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-gray-700 dark:text-gray-100">
+                        <span className={numCell}>
                           {formatBalance(stat.totalSat)}
                         </span>
                         {bitcoinPrice > 0 && (
-                          <span className="text-xs text-gray-400 dark:text-gray-400">
+                          <span className={subCell}>
                             {formatUSD(stat.totalSat)}
                           </span>
                         )}
@@ -163,14 +167,14 @@ export const UTXOTypesTable = () => {
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-red-600 dark:text-red-400">
+                        <span className={`${numCell} !text-danger`}>
                           {formatBalance(stat.exposedSat)}
                         </span>
-                        <span className="text-xs text-gray-400 dark:text-gray-400">
+                        <span className={subCell}>
                           {exposedBalanceShare === 'N/A' ? '0.00' : exposedBalanceShare}% of this type&apos;s balance
                         </span>
                         {stat.safeSat > 0 && (
-                          <span className="text-xs text-gray-400 dark:text-gray-400">
+                          <span className={subCell}>
                             Safe: {formatBalance(stat.safeSat)} ({safeBalanceShare === 'N/A' ? '0.00' : safeBalanceShare}%)
                           </span>
                         )}
@@ -178,18 +182,9 @@ export const UTXOTypesTable = () => {
                     </TableCell>
                     <TableCell>
                       <Chip
-                        color={exposureColor}
                         variant="flat"
                         size="sm"
-                        classNames={{
-                          base: `bubble-chip ${
-                            exposureColor === 'danger'
-                              ? 'bubble-chip-danger'
-                              : exposureColor === 'warning'
-                              ? 'bubble-chip-warning'
-                              : 'bubble-chip-success'
-                          }`
-                        }}
+                        classNames={chipClassNames(exposureColor)}
                       >
                         {exposureLabel}
                       </Chip>
@@ -200,8 +195,7 @@ export const UTXOTypesTable = () => {
             </TableBody>
           </Table>
         </div>
-      </div>
-    </div>
+    </Panel>
   )
 }
 
