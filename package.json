@@ -22,7 +22,7 @@
     "react-router-dom": "^7.9.4",
     "recharts": "^3.5.0",
     "zustand": "^5.0.8",
-    "i18next": "^23.15.1",
+    "i18next": "^27.2.11",
     "react-i18next": "^15.1.0",
     "i18next-browser-languagedetector": "^8.0.2",
     "react-world-flags": "^1.6.0"
